@@ -13,9 +13,9 @@
 # JS e CSS dell'app: no-cache via HTTP; il service worker li salva in una
 # cache con nome legato alla versione (version.js), quindi a ogni nuova
 # versione vengono riscaricati.
-*.js
+/*.js
   Cache-Control: no-cache
-*.css
+/*.css
   Cache-Control: no-cache
 # Icone (asset con versione nel nome del file): cache lunga, contenuto stabile.
 /icons/*.png
