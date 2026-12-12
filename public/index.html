@@ -155,12 +155,29 @@ var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',
       <button type="button" data-m="r2d"><strong></strong><small></small></button>
       <button type="button" data-m="s2s"><strong></strong><small></small></button>
       <button type="button" data-m="cal"><strong></strong><small></small></button>
+      <button type="button" data-m="fit"><strong></strong><small></small></button>
     </div>
     <section id="s-calibration" class="conv" hidden aria-labelledby="s-cal-title">
       <div><h2 id="s-cal-title"></h2><p id="s-cal-copy" class="note"></p></div>
       <div class="field"><label for="s-cal-draw" id="s-cal-draw-label"></label><div class="scale-input-row"><input id="s-cal-draw" class="big-in" inputmode="decimal" value="6.4"><select id="s-cal-draw-u"></select></div></div>
       <div class="field"><label for="s-cal-real" id="s-cal-real-label"></label><div class="scale-input-row"><input id="s-cal-real" class="big-in" inputmode="decimal" value="3.2"><select id="s-cal-real-u"></select></div></div>
       <div class="scale-result-card"><span id="s-cal-result-label"></span><output id="s-cal-result" class="big-out" aria-live="polite">1:50</output><button id="s-cal-apply" type="button" class="pill">Usa questa scala per il calcolo</button></div>
+    </section>
+    <section id="s-fit" class="conv" hidden aria-labelledby="s-fit-title">
+      <div class="s-fit-head"><h2 id="s-fit-title"></h2><p id="s-fit-copy" class="note"></p></div>
+      <div class="s-fit-grid">
+        <div class="field"><label for="s-fit-w" id="s-fit-w-label"></label><div class="scale-input-row"><input id="s-fit-w" class="big-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="20"><select id="s-fit-u" aria-label="Unità delle dimensioni reali"></select></div></div>
+        <div class="field"><label for="s-fit-h" id="s-fit-h-label"></label><input id="s-fit-h" class="big-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="12"></div>
+        <div class="field"><label for="s-fit-paper" id="s-fit-paper-label"></label><select id="s-fit-paper"></select></div>
+        <div class="field"><label for="s-fit-orient" id="s-fit-orient-label"></label><select id="s-fit-orient"></select></div>
+        <div class="field"><label for="s-fit-margin" id="s-fit-margin-label"></label><div class="scale-input-row"><input id="s-fit-margin" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="10"><span class="s-fit-unit">mm</span></div></div>
+        <div class="field"><label for="s-fit-titleblock" id="s-fit-titleblock-label"></label><div class="scale-input-row"><input id="s-fit-titleblock" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0"><span class="s-fit-unit">mm</span></div></div>
+      </div>
+      <div class="s-fit-result">
+        <div class="scale-result-card"><span id="s-fit-result-label"></span><output id="s-fit-result" class="big-out" aria-live="polite">—</output><button id="s-fit-apply" type="button" class="pill"></button></div>
+        <div id="s-fit-preview" class="s-fit-preview" role="img" aria-label=""></div>
+        <div id="s-fit-details" class="s-fit-details" aria-live="polite"></div>
+      </div>
     </section>
     <div id="s-standard">
       <div class="scale-columns">

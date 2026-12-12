@@ -657,7 +657,7 @@ const RATES_SNAP={base:'USD',ts:1791849451000,rates:{"USD":1,"AED":3.6725,"AFN":
 let RATES=RATES_SNAP, RSRC='snap', RFAIL=false;
 let C={a:'1',f:'EUR',t:'USD'};
 let CUR_PAIRS={favorites:[],recent:[]};
-let SCS={m:'d2r',s1:'r:50',s2:'r:100',n1:'50',n2:'100',v:'3.2',su:'cm',ru:'m',calDraw:'6.4',calReal:'3.2',calDrawU:'cm',calRealU:'m'};
+let SCS={m:'d2r',s1:'r:50',s2:'r:100',n1:'50',n2:'100',v:'3.2',su:'cm',ru:'m',calDraw:'6.4',calReal:'3.2',calDrawU:'cm',calRealU:'m',fitW:'20',fitH:'12',fitU:'m',fitPaper:'A3',fitOrient:'auto',fitMargin:'10',fitTitleBlock:'0'};
 let MODE='units';
 const LOC=()=>LANG==='en'?'en-US':'it-IT';
 function esc(t){return String(t).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));}
@@ -740,7 +740,7 @@ cOld:n=>`Attenzione: questi tassi hanno ${n} giorni.`,
 cDisc:`I tassi sono indicativi e si aggiornano una volta al giorno: banche e carte applicano cambi e commissioni diversi. Non usarli per operazioni finanziarie.`,
 cCredit:'Tassi forniti da',
 sSegL:'Tipo di conversione',
-sWelcome:'Cosa vuoi fare?',sWelcomeCopy:'Scegli un’operazione: ti mostro solo i campi che servono.',sMode:{d2r:'Misuro sul disegno',r2d:'Disegno una misura reale',s2s:'Cambio la scala',cal:'Ricavo la scala'},sModeDesc:{d2r:'Leggi una quota dal foglio',r2d:'Porta una misura sul foglio',s2s:'Ridimensiona o stampa',cal:'Uso una quota conosciuta'},sIntro:{d2r:'Inserisci la misura sul disegno e leggi la dimensione reale.',r2d:'Inserisci la dimensione reale e scopri quanto tracciare sul disegno.',s2s:'Inserisci la misura attuale e scegli la nuova scala.',cal:'Confronta una misura sul foglio con la sua quota reale.'},sCalTitle:'Calibra un disegno o una scansione',sCalCopy:'Usa una quota già nota per ricavare la scala effettiva del foglio.',sCalDraw:'Misura sul disegno',sCalReal:'Quota reale corrispondente',sCalResult:'Scala ricavata',sCalApply:'Usa questa scala nel calcolo',sQuick:'Scale frequenti',sBatch:'Converti più misure',sBatchCopy:'Inserisci un valore per riga. Userò le unità e le scale selezionate sopra.',sBatchLabel:'Misure (una per riga)',sBatchRun:'Calcola la tabella',sBatchCopyBtn:'Copia risultati',sBatchEmpty:'Inserisci almeno una misura.',
+sWelcome:'Cosa vuoi fare?',sWelcomeCopy:'Scegli un’operazione: ti mostro solo i campi che servono.',sMode:{d2r:'Misuro sul disegno',r2d:'Disegno una misura reale',s2s:'Cambio la scala',cal:'Ricavo la scala',fit:'Sta nel foglio?'},sModeDesc:{d2r:'Leggi una quota dal foglio',r2d:'Porta una misura sul foglio',s2s:'Ridimensiona o stampa',cal:'Uso una quota conosciuta',fit:'Formato e scala consigliata'},sIntro:{d2r:'Inserisci la misura sul disegno e leggi la dimensione reale.',r2d:'Inserisci la dimensione reale e scopri quanto tracciare sul disegno.',s2s:'Inserisci la misura attuale e scegli la nuova scala.',cal:'Confronta una misura sul foglio con la sua quota reale.',fit:'Inserisci le dimensioni reali e il formato: ti dico la scala standard più grande che ci sta.'},sCalTitle:'Calibra un disegno o una scansione',sCalCopy:'Usa una quota già nota per ricavare la scala effettiva del foglio.',sCalDraw:'Misura sul disegno',sCalReal:'Quota reale corrispondente',sCalResult:'Scala ricavata',sCalApply:'Usa questa scala nel calcolo',sQuick:'Scale frequenti',sBatch:'Converti più misure',sBatchCopy:'Inserisci un valore per riga. Userò le unità e le scale selezionate sopra.',sBatchLabel:'Misure (una per riga)',sBatchRun:'Calcola la tabella',sBatchCopyBtn:'Copia risultati',sBatchEmpty:'Inserisci almeno una misura.',sFitTitle:'Sta nel foglio e scala consigliata',sFitCopy:'Dimensioni reali e formato del foglio: la scala consigliata è la più grande (più dettagliata) che sta nell’area utile con i margini impostati.',sFitW:'Larghezza reale',sFitH:'Altezza reale',sFitUnit:'Unità delle dimensioni reali',sFitPaper:'Formato foglio',sFitOrient:'Orientamento',sFitAuto:'Automatico (consigliato)',sFitPortrait:'Verticale',sFitLandscape:'Orizzontale',sFitMargin:'Margine per lato',sFitTitleBlock:'Spazio extra in basso per cartiglio',sFitResult:'Scala consigliata',sFitCustom:'Scala personalizzata minima',sFitApply:'Usa questa scala nel calcolo',sFitInvalid:'Inserisci larghezza e altezza reali maggiori di zero e margini validi (zero o più) per vedere la scala consigliata.',sFitMarginErr:'Con questi margini non resta area utile sul foglio: riduci margine o spazio per il cartiglio, oppure scegli un formato più grande.',sFitSheet:'Foglio',sFitUsable:'Area utile',sFitDrawn:'Sul foglio misura',sFitMargins:'Margini effettivi',sFitOcc:'Occupazione dell’area utile',sFitAlso:'Sta anche a',sFitLeft:'sinistra',sFitRight:'destra',sFitTop:'sopra',sFitBottom:'sotto',sFitSuggested:'consigliato',sFitFits:(paper,orient,scale)=>`Sì, sta su ${paper} ${orient}: ${scale} è la scala standard più grande che ci sta con questi margini.`,sFitNoFit:(paper,custom)=>`No: su ${paper} non sta nemmeno a 1:5.000, la più piccola delle scale standard. Serve una scala personalizzata di almeno 1:${custom}.`,sFitLarger:(paper,scale)=>`Su ${paper} invece sta a ${scale}.`,sFitNoLarger:'Nemmeno su A0 sta a una scala standard: usa la scala personalizzata qui sopra.',sFitPreview:(paper,w,h,scale)=>`Anteprima proporzionata del foglio ${paper}, ${w} per ${h} millimetri, con l’oggetto disegnato a ${scale} centrato nell’area utile.`,
 sScale:'Scala del disegno',sFrom:'Scala di partenza',sNew:'Nuova scala',sCustom:'Altra scala (1:N)',sRed:'Riduzione (il disegno è più piccolo)',sEnl:'Ingrandimento (il disegno è più grande)',sImp:'Scale in pollici e piedi',sNat:'grandezza naturale',
 sInD:'Misura sul disegno (sul foglio)',sInR:'Misura reale (nella realtà)',sInS:'Misura sul disegno nella scala di partenza',
 sOutR:'Misura reale (nella realtà)',sOutD:'Misura da tracciare sul disegno',sOutS:'Misura sul disegno nella nuova scala',
@@ -787,7 +787,7 @@ cOld:n=>`Note: these rates are ${n} days old.`,
 cDisc:`Rates are indicative and update once a day: banks and cards apply different rates and fees. Don't use them for financial transactions.`,
 cCredit:'Rates provided by',
 sSegL:'Conversion type',
-sWelcome:'What do you want to do?',sWelcomeCopy:'Choose a task and you’ll only see the fields you need.',sMode:{d2r:'Measure a drawing',r2d:'Draw a real measurement',s2s:'Change the scale',cal:'Find the scale'},sModeDesc:{d2r:'Read a dimension on paper',r2d:'Transfer a real size to paper',s2s:'Resize or print',cal:'Use a known dimension'},sIntro:{d2r:'Enter the measurement on the drawing to find its real size.',r2d:'Enter the real size to find how long to draw it.',s2s:'Enter the current measurement and choose the new scale.',cal:'Compare a measurement on paper with its known real size.'},sCalTitle:'Calibrate a drawing or scan',sCalCopy:'Use a known dimension to find the actual scale of the sheet.',sCalDraw:'Measurement on the drawing',sCalReal:'Corresponding real dimension',sCalResult:'Calculated scale',sCalApply:'Use this scale in the calculator',sQuick:'Common scales',sBatch:'Convert multiple measurements',sBatchCopy:'Enter one value per line. The selected units and scales above will be used.',sBatchLabel:'Measurements (one per line)',sBatchRun:'Build the table',sBatchCopyBtn:'Copy results',sBatchEmpty:'Enter at least one measurement.',
+sWelcome:'What do you want to do?',sWelcomeCopy:'Choose a task and you’ll only see the fields you need.',sMode:{d2r:'Measure a drawing',r2d:'Draw a real measurement',s2s:'Change the scale',cal:'Find the scale',fit:'Does it fit?'},sModeDesc:{d2r:'Read a dimension on paper',r2d:'Transfer a real size to paper',s2s:'Resize or print',cal:'Use a known dimension',fit:'Format and recommended scale'},sIntro:{d2r:'Enter the measurement on the drawing to find its real size.',r2d:'Enter the real size to find how long to draw it.',s2s:'Enter the current measurement and choose the new scale.',cal:'Compare a measurement on paper with its known real size.',fit:'Enter the real size and the sheet format to get the largest standard scale that fits.'},sCalTitle:'Calibrate a drawing or scan',sCalCopy:'Use a known dimension to find the actual scale of the sheet.',sCalDraw:'Measurement on the drawing',sCalReal:'Corresponding real dimension',sCalResult:'Calculated scale',sCalApply:'Use this scale in the calculator',sQuick:'Common scales',sBatch:'Convert multiple measurements',sBatchCopy:'Enter one value per line. The selected units and scales above will be used.',sBatchLabel:'Measurements (one per line)',sBatchRun:'Build the table',sBatchCopyBtn:'Copy results',sBatchEmpty:'Enter at least one measurement.',sFitTitle:'Does it fit the sheet? Recommended scale',sFitCopy:'Real size and sheet format: the recommended scale is the largest (most detailed) standard scale that fits the usable area with your margins.',sFitW:'Real width',sFitH:'Real height',sFitUnit:'Unit of the real dimensions',sFitPaper:'Sheet format',sFitOrient:'Orientation',sFitAuto:'Automatic (recommended)',sFitPortrait:'Portrait',sFitLandscape:'Landscape',sFitMargin:'Margin on each side',sFitTitleBlock:'Extra space at the bottom for the title block',sFitResult:'Recommended scale',sFitCustom:'Minimum custom scale',sFitApply:'Use this scale in the calculator',sFitInvalid:'Enter a real width and height greater than zero and valid margins (zero or more) to see the recommended scale.',sFitMarginErr:'These margins leave no usable area on the sheet: reduce the margin or title-block space, or choose a larger format.',sFitSheet:'Sheet',sFitUsable:'Usable area',sFitDrawn:'On the sheet it measures',sFitMargins:'Effective margins',sFitOcc:'Usable-area occupancy',sFitAlso:'It also fits at',sFitLeft:'left',sFitRight:'right',sFitTop:'top',sFitBottom:'bottom',sFitSuggested:'recommended',sFitFits:(paper,orient,scale)=>`Yes, it fits on ${paper} ${orient}: ${scale} is the largest standard scale that fits with these margins.`,sFitNoFit:(paper,custom)=>`No: on ${paper} it does not fit even at 1:5,000, the smallest standard scale. You need a custom scale of at least 1:${custom}.`,sFitLarger:(paper,scale)=>`On ${paper} it fits at ${scale} instead.`,sFitNoLarger:'It does not fit at a standard scale even on A0: use the custom scale above.',sFitPreview:(paper,w,h,scale)=>`Proportional preview of the ${paper} sheet, ${w} by ${h} millimetres, with the object drawn at ${scale} centred in the usable area.`,
 sScale:'Drawing scale',sFrom:'Starting scale',sNew:'New scale',sCustom:'Other scale (1:N)',sRed:'Reduction (drawing is smaller)',sEnl:'Enlargement (drawing is bigger)',sImp:'Scales in inches and feet',sNat:'full size',
 sInD:'Measurement on the drawing (on paper)',sInR:'Real measurement (in real life)',sInS:'Measurement on the drawing at the starting scale',
 sOutR:'Real measurement (in real life)',sOutD:'Length to draw on the drawing',sOutS:'Measurement on the drawing at the new scale',
@@ -1560,6 +1560,15 @@ function scFill(){
   $('#su').innerHTML=uo; $('#sru').innerHTML=uo; $('#s-cal-draw-u').innerHTML=uo; $('#s-cal-real-u').innerHTML=uo; $('#s-cal-draw-u').value=SCS.calDrawU||'cm'; $('#s-cal-real-u').value=SCS.calRealU||'m'; $('#s-cal-draw').value=SCS.calDraw||'6.4'; $('#s-cal-real').value=SCS.calReal||'3.2';
   $('#su').value=SCS.su; $('#sru').value=SCS.ru;
   $('#sv').value=SCS.v; $('#sc1n').value=SCS.n1; $('#sc2n').value=SCS.n2;
+  const fu=scU().filter(u=>['mm','cm','m','km'].includes(u.id));
+  $('#s-fit-u').innerHTML=fu.map(u=>`<option value='${u.id}'>${esc(uname(u))} (${esc(usym(u))})</option>`).join('');
+  $('#s-fit-u').value=SCS.fitU||'m';
+  $('#s-fit-paper').innerHTML=CalcolatorePure.PAPER_ORDER.map(k=>{const d=CalcolatorePure.PAPER_SIZES[k];return `<option value='${k}'>${k} · ${d[0]} × ${d[1]} mm</option>`;}).join('');
+  $('#s-fit-paper').value=SCS.fitPaper||'A3';
+  $('#s-fit-orient').innerHTML=`<option value='auto'>${esc(T2('sFitAuto'))}</option><option value='portrait'>${esc(T2('sFitPortrait'))}</option><option value='landscape'>${esc(T2('sFitLandscape'))}</option>`;
+  $('#s-fit-orient').value=SCS.fitOrient||'auto';
+  $('#s-fit-w').value=SCS.fitW??'20'; $('#s-fit-h').value=SCS.fitH??'12';
+  $('#s-fit-margin').value=SCS.fitMargin??'10'; $('#s-fit-titleblock').value=SCS.fitTitleBlock??'0';
 }
 function nice(mt){
   const a=Math.abs(mt), id=a>=1000?'km':a>=1?'m':a>=0.01?'cm':'mm';
@@ -1578,6 +1587,77 @@ function renderScaleCalibration(){
   $('#s-cal-apply').disabled=!(isFinite(n)&&n>0);
   try{localStorage.setItem('convertitore-scale',JSON.stringify(SCS));}catch(e){}
 }
+
+const fmtMm=n=>fmt(Math.round(n*10)/10);
+function fitResult(){
+  const w=parse(SCS.fitW), h=parse(SCS.fitH);
+  return CalcolatorePure.fitOnSheet({
+    objWmm:CalcolatorePure.toMm(w,SCS.fitU), objHmm:CalcolatorePure.toMm(h,SCS.fitU),
+    paper:SCS.fitPaper, orientation:SCS.fitOrient,
+    marginMm:parse(SCS.fitMargin), titleBlockMm:parse(SCS.fitTitleBlock),
+  });
+}
+function renderScaleFit(){
+  $('#s-fit-title').textContent=T2('sFitTitle'); $('#s-fit-copy').textContent=T2('sFitCopy');
+  $('#s-fit-w-label').textContent=T2('sFitW'); $('#s-fit-h-label').textContent=T2('sFitH');
+  $('#s-fit-u').setAttribute('aria-label',T2('sFitUnit'));
+  $('#s-fit-paper-label').textContent=T2('sFitPaper'); $('#s-fit-orient-label').textContent=T2('sFitOrient');
+  $('#s-fit-margin-label').textContent=T2('sFitMargin'); $('#s-fit-titleblock-label').textContent=T2('sFitTitleBlock');
+  $('#s-fit-apply').textContent=T2('sFitApply');
+  const r=fitResult();
+  const badW=!(parse(SCS.fitW)>0), badH=!(parse(SCS.fitH)>0);
+  const badM=!(parse(SCS.fitMargin)>=0), badT=!(parse(SCS.fitTitleBlock)>=0);
+  $('#s-fit-w').setAttribute('aria-invalid',String(badW&&String(SCS.fitW).trim()!==''));
+  $('#s-fit-h').setAttribute('aria-invalid',String(badH&&String(SCS.fitH).trim()!==''));
+  $('#s-fit-margin').setAttribute('aria-invalid',String(badM&&String(SCS.fitMargin).trim()!==''));
+  $('#s-fit-titleblock').setAttribute('aria-invalid',String(badT&&String(SCS.fitTitleBlock).trim()!==''));
+  try{localStorage.setItem('convertitore-scale',JSON.stringify(SCS));}catch(e){}
+  const out=$('#s-fit-result'), det=$('#s-fit-details'), prev=$('#s-fit-preview');
+  if(!r.ok){
+    $('#s-fit-result-label').textContent=T2('sFitResult');
+    out.textContent='—'; $('#s-fit-apply').disabled=true; prev.innerHTML=''; prev.setAttribute('aria-label','');
+    det.innerHTML=`<p class='note' style='margin:0'>${esc(T2(r.error==='margin'?'sFitMarginErr':'sFitInvalid'))}</p>`;
+    return;
+  }
+  const orientTxt=r.orientation==='portrait'?T2('sFitPortrait'):T2('sFitLandscape');
+  const scaleTxt=r.fits?r.scale.label:`1:${fmt(Math.ceil(r.customDenominator))}`;
+  $('#s-fit-result-label').textContent=r.fits?T2('sFitResult'):T2('sFitCustom');
+  out.textContent=scaleTxt; $('#s-fit-apply').disabled=false;
+  let verdict;
+  if(r.fits){
+    verdict=T2('sFitFits')(r.paper,orientTxt.toLowerCase(),r.scale.label);
+  }else{
+    verdict=T2('sFitNoFit')(r.paper,fmt(Math.ceil(r.customDenominator)));
+    const order=CalcolatorePure.PAPER_ORDER, idx=order.indexOf(r.paper);
+    let larger=null;
+    for(let i=idx+1;i<order.length&&!larger;i++){
+      const alt=CalcolatorePure.fitOnSheet({objWmm:CalcolatorePure.toMm(parse(SCS.fitW),SCS.fitU),objHmm:CalcolatorePure.toMm(parse(SCS.fitH),SCS.fitU),paper:order[i],orientation:SCS.fitOrient,marginMm:parse(SCS.fitMargin),titleBlockMm:parse(SCS.fitTitleBlock)});
+      if(alt.ok&&alt.fits) larger={paper:order[i],scale:alt.scale.label};
+    }
+    verdict+=' '+(larger?T2('sFitLarger')(larger.paper,larger.scale):T2('sFitNoLarger'));
+  }
+  const also=r.fittingScales.slice(1,5);
+  const facts=[
+    [T2('sFitSheet'),`${r.paper} ${orientTxt.toLowerCase()}${r.suggestedOrientation?` (${T2('sFitSuggested')})`:''} · ${fmtMm(r.sheetW)} × ${fmtMm(r.sheetH)} mm`],
+    [T2('sFitUsable'),`${fmtMm(r.usableW)} × ${fmtMm(r.usableH)} mm`],
+    [T2('sFitDrawn'),`${fmtMm(r.drawnW)} × ${fmtMm(r.drawnH)} mm (${fmtMm(r.drawnW/10)} × ${fmtMm(r.drawnH/10)} cm)`],
+    [T2('sFitMargins'),`${T2('sFitLeft')}/${T2('sFitRight')} ${fmtMm(r.margins.left)} mm · ${T2('sFitTop')} ${fmtMm(r.margins.top)} mm · ${T2('sFitBottom')} ${fmtMm(r.margins.bottom)} mm`],
+    [T2('sFitOcc'),`${fmtMm(r.occupancy)}%`],
+  ];
+  if(also.length) facts.push([T2('sFitAlso'),also.join(', ')+(r.fittingScales.length>5?'…':'')]);
+  det.innerHTML=`<p class='final scale-answer'>${esc(verdict)}</p><dl class='s-fit-facts'>${facts.map(f=>`<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>`;
+  // Anteprima proporzionata: foglio, area utile (tratteggiata), oggetto.
+  const W=r.sheetW,H=r.sheetH,pad=Math.max(W,H)*0.04,fs=Math.max(W,H)/26;
+  const ox=r.margins.left, oy=r.margins.top;
+  const tb=r.titleBlockMm>0?`<rect class='s-fit-tb' x='${r.marginMm}' y='${H-r.marginMm-r.titleBlockMm}' width='${r.usableW}' height='${r.titleBlockMm}'/>`:'';
+  prev.setAttribute('aria-label',T2('sFitPreview')(r.paper,fmtMm(W),fmtMm(H),scaleTxt));
+  prev.innerHTML=`<svg viewBox='${-pad} ${-pad-fs} ${W+2*pad} ${H+2*pad+fs}' role='presentation' aria-hidden='true'>`+
+    `<rect class='s-fit-sheet' x='0' y='0' width='${W}' height='${H}' rx='${fs*0.35}'/>`+
+    `<rect class='s-fit-usable' x='${r.marginMm}' y='${r.marginMm}' width='${r.usableW}' height='${r.usableH}'/>`+tb+
+    `<rect class='s-fit-obj' x='${ox}' y='${oy}' width='${r.drawnW}' height='${r.drawnH}' rx='${fs*0.25}'/>`+
+    `<text class='s-fit-lbl' x='${W/2}' y='${-pad*0.35}' text-anchor='middle' font-size='${fs}'>${esc(r.paper)} · ${fmtMm(W)} × ${fmtMm(H)} mm</text>`+
+    `<text class='s-fit-lbl s-fit-lbl-obj' x='${ox+r.drawnW/2}' y='${oy+r.drawnH/2}' text-anchor='middle' dominant-baseline='middle' font-size='${fs*0.92}'>${fmtMm(r.drawnW)} × ${fmtMm(r.drawnH)} mm</text></svg>`;
+}
 function runScaleBatch(){
   const lines=$('#s-batch-values').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   if(!lines.length){$('#s-batch-result').textContent=T2('sBatchEmpty');$('#s-batch-copy-btn').disabled=true;return;}
@@ -1590,8 +1670,11 @@ function renderScale(){
   const m=SCS.m, us=scU();
   const uIn=us.find(u=>u.id===SCS.su), uOut=us.find(u=>u.id===SCS.ru);
   document.querySelectorAll('#sseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-  const isCal=m==='cal'; $('#s-standard').hidden=isCal; $('#s-calibration').hidden=!isCal;
+  const isCal=m==='cal', isFit=m==='fit';
+  $('#s-standard').hidden=isCal||isFit; $('#s-calibration').hidden=!isCal; $('#s-fit').hidden=!isFit;
   if(isCal){renderScaleCalibration();return;}
+  if(isFit){renderScaleFit();return;}
+  if(!['d2r','r2d','s2s'].includes(m)){SCS.m='d2r';renderScale();return;}
   $('#s-batch-result').textContent=''; $('#s-batch-copy-btn').disabled=true;
   $('#sl1').textContent=m==='s2s'?T2('sFrom'):T2('sScale');
   $('#sl2').textContent=T2('sNew');
@@ -1654,7 +1737,7 @@ function applyLang2(){
   set('#ccopy',T('copy')); set('#scopy',T('copy')); set('#clt',T2('cList')); attr('#cflt','placeholder',T2('cFlt')); attr('#cflt','aria-label',T2('cFlt'));
   set('#cdisc',T2('cDisc')); set('#ccr',T2('cCredit'));
   attr('#sseg','aria-label',T2('sSegL'));
-  set('#sseg [data-m=d2r] strong',T2('sMode').d2r); set('#sseg [data-m=d2r] small',T2('sModeDesc').d2r); set('#sseg [data-m=r2d] strong',T2('sMode').r2d); set('#sseg [data-m=r2d] small',T2('sModeDesc').r2d); set('#sseg [data-m=s2s] strong',T2('sMode').s2s); set('#sseg [data-m=s2s] small',T2('sModeDesc').s2s); set('#sseg [data-m=cal] strong',T2('sMode').cal); set('#sseg [data-m=cal] small',T2('sModeDesc').cal);
+  set('#sseg [data-m=d2r] strong',T2('sMode').d2r); set('#sseg [data-m=d2r] small',T2('sModeDesc').d2r); set('#sseg [data-m=r2d] strong',T2('sMode').r2d); set('#sseg [data-m=r2d] small',T2('sModeDesc').r2d); set('#sseg [data-m=s2s] strong',T2('sMode').s2s); set('#sseg [data-m=s2s] small',T2('sModeDesc').s2s); set('#sseg [data-m=cal] strong',T2('sMode').cal); set('#sseg [data-m=cal] small',T2('sModeDesc').cal); set('#sseg [data-m=fit] strong',T2('sMode').fit); set('#sseg [data-m=fit] small',T2('sModeDesc').fit);
   set('#s-batch-title',T2('sBatch')); set('#s-batch-help',T2('sBatchCopy')); set('#s-batch-copy-btn',T2('sBatchCopyBtn')); set('#s-batch-label',T2('sBatchLabel')); set('#s-batch-run',T2('sBatchRun'));
   attr('#su','aria-label',T2('sUnitIn')); attr('#sru','aria-label',T2('sUnitOut'));
   attr('#sc1n','aria-label',T2('sCustomN')); attr('#sc2n','aria-label',T2('sCustomN'));
@@ -1712,11 +1795,11 @@ $('#ccopy').addEventListener('click',()=>copyText($('#cres').dataset.plain,$('#c
 $('#sseg').addEventListener('click',e=>{
   const b=e.target.closest('button[data-m]'); if(!b||b.dataset.m===SCS.m) return;
   const prev=SCS.m; SCS.m=b.dataset.m;
-  if(SCS.m==='cal'){renderScale();return;}
+  if(SCS.m==='cal'||SCS.m==='fit'){renderScale();return;}
   const d={d2r:['3.2','cm','m'],r2d:['1.6','m','cm'],s2s:['5','cm','cm']}[SCS.m];
   if(LANG==='it') d[0]=d[0].replace('.',',');
   SCS.v=d[0]; SCS.su=d[1]; SCS.ru=d[2];
-  if(SCS.m==='s2s'){SCS.s1='r:100';SCS.s2='r:50';} else if(prev==='s2s'||prev==='cal'){SCS.s1='r:50';}
+  if(SCS.m==='s2s'){SCS.s1='r:100';SCS.s2='r:50';} else if(prev==='s2s'||prev==='cal'||prev==='fit'){SCS.s1='r:50';}
   scFill(); renderScale();
 });
 $('#s-cal-draw').addEventListener('input',e=>{SCS.calDraw=e.target.value;renderScaleCalibration();});
@@ -1724,6 +1807,16 @@ $('#s-cal-real').addEventListener('input',e=>{SCS.calReal=e.target.value;renderS
 $('#s-cal-draw-u').addEventListener('change',e=>{SCS.calDrawU=e.target.value;renderScaleCalibration();});
 $('#s-cal-real-u').addEventListener('change',e=>{SCS.calRealU=e.target.value;renderScaleCalibration();});
 $('#s-cal-apply').addEventListener('click',()=>{const du=scU().find(u=>u.id===SCS.calDrawU),ru=scU().find(u=>u.id===SCS.calRealU),n=parse(SCS.calReal)*ru.f/(parse(SCS.calDraw)*du.f);if(!(isFinite(n)&&n>0))return;SCS.m='d2r';SCS.s1='c';SCS.n1=String(n);SCS.v=SCS.calDraw;SCS.su=SCS.calDrawU;SCS.ru=SCS.calRealU;scFill();renderScale();});
+[['#s-fit-w','fitW'],['#s-fit-h','fitH'],['#s-fit-margin','fitMargin'],['#s-fit-titleblock','fitTitleBlock']].forEach(([sel,k])=>$(sel).addEventListener('input',e=>{SCS[k]=e.target.value;renderScaleFit();}));
+[['#s-fit-u','fitU'],['#s-fit-paper','fitPaper'],['#s-fit-orient','fitOrient']].forEach(([sel,k])=>$(sel).addEventListener('change',e=>{SCS[k]=e.target.value;renderScaleFit();}));
+$('#s-fit-apply').addEventListener('click',()=>{
+  const r=fitResult(); if(!r.ok) return;
+  if(r.fits&&r.scale.kind==='enl') SCS.s1='e:'+r.scale.n;
+  else if(r.fits&&SC_RED.includes(r.scale.n)) SCS.s1='r:'+r.scale.n;
+  else {SCS.s1='c'; SCS.n1=String(r.fits?r.scale.n:Math.ceil(r.customDenominator));}
+  SCS.m='r2d'; SCS.v=SCS.fitW; SCS.su=SCS.fitU; SCS.ru='cm';
+  scFill(); renderScale();
+});
 $('#s-batch-run').addEventListener('click',runScaleBatch);
 $('#s-batch-copy-btn').addEventListener('click',()=>copyText($('#s-batch-result').textContent,$('#s-batch-copy-status')));
 $('#sc1').addEventListener('change',e=>{SCS.s1=e.target.value;renderScale();});

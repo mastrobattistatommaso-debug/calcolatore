@@ -1693,3 +1693,54 @@ details.how>summary,.stat-formula-card>summary{min-height:44px;display:flex;alig
    rotazione accumulata e animazione invariate.
    ============================================================ */
 #swap::before,#cswap::before{content:none}
+
+/* ============================================================
+   v2.2.7 — "Sta nel foglio e scala consigliata" (Scale)
+   Quinta modalità: dimensioni reali + formato ISO A4-A0,
+   orientamento, margini e spazio cartiglio; scala standard
+   più grande che sta nell'area utile, anteprima proporzionata
+   in palette coerente (accento blu, secondario indaco).
+   ============================================================ */
+#mode-scale>#s-fit{grid-column:1/-1}
+#s-fit[hidden]{display:none!important}
+#s-fit{padding:1.15rem 1.25rem 1.25rem;margin:.5rem 0 1rem}
+.s-fit-head h2{margin:0 0 .3rem;font-size:1.15rem}
+.s-fit-head p{margin:.2rem 0 0}
+.s-fit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem 1.1rem;margin-top:.6rem}
+.s-fit-grid .field{padding:.7rem 0 .8rem;border-top:0}
+.s-fit-grid .field+.field{border-top:0}
+.s-fit-grid select{width:100%;min-height:46px;margin-top:.2rem}
+.s-fit-grid .scale-input-row select{width:auto}
+.s-fit-grid input[type="text"]:not(.big-in){min-width:0;flex:1;min-height:46px;padding:.55rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised);color:var(--ink);font-variant-numeric:tabular-nums}
+.s-fit-grid input[aria-invalid="true"]{border-color:var(--negative)}
+.s-fit-unit{color:var(--muted);font-weight:650}
+.s-fit-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem 1.4rem;align-items:start;margin-top:.9rem}
+.s-fit-result .scale-result-card{grid-column:1/-1}
+.s-fit-preview{border:1px solid var(--line);border-radius:16px;background:var(--surface-tint);padding:.9rem;display:flex;justify-content:center}
+.s-fit-preview:empty{display:none}
+.s-fit-preview svg{width:100%;max-width:26rem;height:auto;max-height:24rem}
+.s-fit-sheet{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.s-fit-usable{fill:none;stroke:var(--secondary);stroke-width:1.4;stroke-dasharray:6 4}
+.s-fit-tb{fill:color-mix(in srgb,var(--secondary) 14%,transparent);stroke:var(--secondary);stroke-width:1;stroke-dasharray:3 3}
+.s-fit-obj{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.s-fit-lbl{fill:var(--muted);font-weight:650;paint-order:stroke;stroke:var(--surface-tint);stroke-width:3px}
+.s-fit-lbl-obj{fill:var(--accent);font-weight:750;stroke:var(--accent-soft)}
+.s-fit-details .scale-answer{margin-top:0}
+.s-fit-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.8rem 0 0}
+.s-fit-facts>div{border:1px solid var(--line);border-radius:12px;background:var(--surface-tint);padding:.65rem .8rem;min-width:0}
+.s-fit-facts dt{font-size:.74rem;font-weight:700;letter-spacing:.035em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem}
+.s-fit-facts dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(min-width:900px){
+  #sseg{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none}
+}
+@media(max-width:899px){
+  #sseg button[data-m="fit"]{grid-column:1/-1}
+  .s-fit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .s-fit-result{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  #s-fit{padding:1rem}
+  .s-fit-grid{grid-template-columns:minmax(0,1fr)}
+  .s-fit-facts{grid-template-columns:minmax(0,1fr)}
+  #s-fit-apply{width:100%;min-height:48px}
+}
