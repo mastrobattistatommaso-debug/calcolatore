@@ -1656,3 +1656,31 @@ details.how>summary,.stat-formula-card>summary{min-height:44px;display:flex;alig
   :root:not([data-theme="light"]) .stat-badge.ok{background:color-mix(in srgb,var(--positive) 16%,var(--surface));color:var(--positive);border-color:color-mix(in srgb,var(--positive) 40%,transparent)}
   :root:not([data-theme="light"]) .stat-badge.fail{background:color-mix(in srgb,var(--negative) 16%,var(--surface));color:var(--negative);border-color:color-mix(in srgb,var(--negative) 40%,transparent)}
 }
+
+/* ============================================================
+   v2.2.5 — Posizione tasto di scambio (frecce)
+   Prima il pulsante era in posizione assoluta al centro della
+   scheda e stava sopra i numeri (risultato ed etichetta "A").
+   Ora è in flusso, centrato tra il blocco Da e il blocco A,
+   su una hairline divisoria: non copre numeri, etichette o
+   campi, né a riposo né durante l'animazione. Rotazione
+   accumulata e palette v2.2.4 invariate.
+   ============================================================ */
+#mode-units .conv,#cconv{display:flex;flex-direction:column}
+#mode-units .conv>.field:first-child,#cconv>.field:first-child{padding-bottom:.75rem}
+#mode-units .conv>.field:last-child,#cconv>.field:last-child{padding-top:.75rem}
+#swap,#cswap{
+  position:relative;left:auto;top:auto;transform:none;
+  align-self:center;flex:0 0 auto;z-index:1;
+  width:2.75rem;height:2.75rem;min-width:44px;min-height:44px;
+  margin:.15rem 0;
+}
+#swap::before,#cswap::before{
+  content:"";position:absolute;left:50%;top:50%;
+  width:1200px;height:1px;transform:translate(-50%,-50%);
+  background:var(--line);z-index:-1;pointer-events:none;
+}
+#swap:active,#cswap:active{transform:scale(.94)}
+@media(prefers-reduced-motion:reduce){
+  #swap:active,#cswap:active{transform:none}
+}
