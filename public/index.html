@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/x-icon" href="./favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" type="image/png" href="./apple-touch-icon-v221.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<script>try{var t=localStorage.getItem('convertitore-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<meta name="theme-color" content="#F5F5F7" id="meta-theme-color">
+<meta name="author" content="Tommaso Mastrobattista">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calcolatore">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Calcolatore</title>
+<meta name="description" content="Calcolatore: converti unità e valute, calcola scale di disegno, studia funzioni e fai calcoli statici di travi. Gratis, in italiano e offline.">
+<meta property="og:title" content="Calcolatore">
+<meta property="og:description" content="Unità, valute, scale di disegno, studio di funzione e calcoli statici. Gratis, in italiano e offline.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Calcolatore">
+<meta name="twitter:description" content="Unità, valute, scale di disegno, studio di funzione e calcoli statici. Gratis, in italiano e offline.">
+<link rel="stylesheet" href="./styles.css">
+
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1><span class="brand-copy"><span id="app-title">Calcolatore</span><small class="brand-credit"><span id="creator-label">Creato da</span> Tommaso Mastrobattista</small></span></h1>
+    <div class="hdr-r">
+      <button id="btn-spotlight" type="button" class="hdr-btn" aria-label="Ricerca rapida (Cmd+K)" title="Ricerca rapida (Cmd+K)">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5 17 17"/></svg>
+        <kbd>⌘K</kbd>
+      </button>
+      <button id="btn-share" type="button" class="hdr-btn" aria-label="Condividi" title="Copia link condivisibile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span id="btn-share-label">Condividi</span>
+      </button>
+      <button id="btn-install" type="button" class="hdr-btn" aria-label="Installa app" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="btn-install-label">Installa</span>
+      </button>
+      <button id="theme" type="button" class="themebtn" aria-label="Tema"></button>
+      <div class="lang" role="group" aria-label="Lingua / Language"><button type="button" data-l="it" aria-pressed="true">IT</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs" role="group" aria-label="Sezioni"><button type="button" data-mode="units" aria-pressed="true">Unità</button><button type="button" data-mode="cur" aria-pressed="false">Valute</button><button type="button" data-mode="scale" aria-pressed="false">Scale di disegno</button><button type="button" data-mode="graph" aria-pressed="false">Studio di funzione</button><button type="button" data-mode="static" aria-pressed="false" id="tabs-static">Calcoli statici</button></div>
+
+  <div id="mode-units" class="mode">
+  <div class="search">
+    <label class="sr" for="q">Cerca un'unità</label>
+    <input id="q" type="search" placeholder="Cerca un'unità: miglio, psi, CV, byte…" autocomplete="off">
+    <ul id="hits" hidden></ul>
+  </div>
+
+  <nav id="cats" aria-label="Categorie di misura"></nav>
+
+  <details id="expl" class="expl" open><summary id="explt">Cosa sono queste unità</summary>
+  <div class="top-expl">
+  <section id="scene" class="scene" aria-label="A cosa serve questa misura" hidden></section>
+  <section id="info" aria-label="Equivalenze e note" hidden></section>
+  </div>
+  <div id="kirchhoff-host"></div>
+  </details>
+
+  
+
+  <div class="colL">
+  <section class="conv" aria-label="Conversione">
+    <div class="field">
+      <label for="v">Da</label>
+      <input id="v" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="eq">
+      <select id="sf" aria-label="Unità di partenza"></select>
+    </div>
+    <button id="swap" type="button" aria-label="Inverti le unità">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M8 4 4 8M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4"/></svg>
+    </button>
+    <div class="field">
+      <span class="lbl" id="olbl">A</span>
+      <output id="res" aria-labelledby="olbl" aria-live="polite"></output>
+      <select id="st" aria-label="Unità di arrivo"></select>
+      <div class="meta">
+        <span id="eq"></span>
+        <button id="copy" type="button">Copia</button>
+        <button id="fav-unit" type="button" aria-pressed="false">☆ Preferito</button>
+        <span id="cs" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="usteps" class="explain" aria-live="polite"></section>
+  <section id="fx" class="explain calc" hidden></section>
+  </div>
+  <div class="colR">
+  <section id="exper" class="explain exper" hidden></section>
+
+
+  <h2 id="lt"></h2>
+  <div id="list"></div>
+  <p class="hint">Tocca un'unità dell'elenco per usarla come arrivo.</p>
+  <section id="uhist" class="explain" aria-live="polite">
+    <h2>Preferiti</h2>
+    <div id="ufav"></div>
+    <h2>Cronologia</h2>
+    <div id="uhist-list"></div>
+    <button id="uhist-clear" type="button" class="pill">Cancella cronologia</button>
+  </section>
+  </div>
+  </div>
+
+  <div id="mode-cur" class="mode" hidden>
+    <div class="colL">
+    <section class="conv" id="cconv" aria-label="Conversione di valute">
+      <div class="field">
+        <label for="ca" id="cal">Importo</label>
+        <input id="ca" class="big-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1">
+        <select id="cf" aria-label="Valuta di partenza"></select>
+      </div>
+      <button id="cswap" type="button" aria-label="Inverti le valute" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M8 4 4 8M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4"/></svg></button>
+      <div class="field">
+        <span class="lbl" id="cto">Convertito in</span>
+        <output id="cres" class="big-out" aria-live="polite"></output>
+        <select id="ct" aria-label="Valuta di arrivo"></select>
+        <div class="meta"><span id="ceq"></span><button id="ccopy" type="button">Copia</button><span id="ccs" role="status"></span></div>
+      </div>
+    </section>
+    <div class="rate-box"><p id="cstat" class="note"></p><p id="crate-warn" class="note" role="status" hidden></p><button id="cref" type="button" class="pill">Aggiorna i tassi</button></div>
+    <section id="csteps" class="explain" aria-live="polite"></section>
+    </div>
+    <div class="colR">
+    <h2 id="clt"></h2>
+    <section id="chistory" class="explain currency-history" aria-live="polite"></section>
+    <section id="cshortcuts" class="currency-shortcuts" aria-label="Scorciatoie valute"></section>
+    <input id="cflt" type="search" class="flt" autocomplete="off">
+    <div id="clist" class="rows"></div>
+    <p class="note" id="cdisc"></p>
+    <p class="note"><span id="ccr">Tassi forniti da</span> <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p>
+    </div>
+  </div>
+
+  <div id="mode-scale" class="mode" hidden>
+    <div class="seg" id="sseg" role="group" aria-label="Tipo di conversione">
+      <button type="button" data-m="d2r"><strong></strong><small></small></button>
+      <button type="button" data-m="r2d"><strong></strong><small></small></button>
+      <button type="button" data-m="s2s"><strong></strong><small></small></button>
+      <button type="button" data-m="cal"><strong></strong><small></small></button>
+    </div>
+    <section id="s-calibration" class="conv" hidden aria-labelledby="s-cal-title">
+      <div><h2 id="s-cal-title"></h2><p id="s-cal-copy" class="note"></p></div>
+      <div class="field"><label for="s-cal-draw" id="s-cal-draw-label"></label><div class="scale-input-row"><input id="s-cal-draw" class="big-in" inputmode="decimal" value="6.4"><select id="s-cal-draw-u"></select></div></div>
+      <div class="field"><label for="s-cal-real" id="s-cal-real-label"></label><div class="scale-input-row"><input id="s-cal-real" class="big-in" inputmode="decimal" value="3.2"><select id="s-cal-real-u"></select></div></div>
+      <div class="scale-result-card"><span id="s-cal-result-label"></span><output id="s-cal-result" class="big-out" aria-live="polite">1:50</output><button id="s-cal-apply" type="button" class="pill">Usa questa scala per il calcolo</button></div>
+    </section>
+    <div id="s-standard">
+      <div class="scale-columns">
+        <div class="colL">
+          <section class="conv" aria-label="Conversione di scala">
+            <div class="field"><label for="sc1" id="sl1"></label><select id="sc1"></select><div class="custom" id="sc1c" hidden><span>1 :</span><input id="sc1n" type="text" inputmode="decimal" autocomplete="off" value="50"></div></div>
+            <div class="field" id="sf2" hidden><label for="sc2" id="sl2"></label><select id="sc2"></select><div class="custom" id="sc2c" hidden><span>1 :</span><input id="sc2n" type="text" inputmode="decimal" autocomplete="off" value="100"></div></div>
+            <div class="field"><label for="sv" id="svl"></label><div class="scale-input-row"><input id="sv" class="big-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="3.2"><select id="su" aria-label="Unità della misura"></select></div></div>
+            <div class="field"><span class="lbl" id="srl"></span><output id="sres" class="big-out" aria-live="polite"></output><select id="sru" aria-label="Unità del risultato"></select><div class="meta"><button id="scopy" type="button">Copia</button><span id="scs" role="status"></span></div></div>
+          </section>
+          <details id="s-batch" class="how scale-batch"><summary id="s-batch-title"></summary>
+            <p id="s-batch-help" class="note"></p><label for="s-batch-values" id="s-batch-label"></label>
+            <textarea id="s-batch-values" rows="5" inputmode="decimal"></textarea><div class="scale-batch-actions"><button type="button" id="s-batch-run" class="pill"></button><button type="button" id="s-batch-copy-btn" class="pill" disabled></button></div>
+            <output id="s-batch-result" class="scale-batch-result" aria-live="polite"></output><span id="s-batch-copy-status" class="note" aria-live="polite"></span>
+          </details>
+        </div>
+        <div class="colR"><section id="sexp" class="explain"></section><section id="seqt" class="explain" hidden></section>
+          <details class="how"><summary id="showt"></summary><div id="showb"></div></details>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="mode-static" class="mode" hidden>
+    <header class="stat-intro"><h2 id="st-title"></h2><p id="st-intro"></p></header>
+    <div class="stat-layout">
+      <section class="stat-card">
+        <h3 id="st-scheme-label"></h3>
+        <select id="st-scheme" aria-label="Schema statico">
+          <option value="simple"></option><option value="overhang"></option><option value="cantilever"></option><option value="fixed"></option><option value="propped"></option>
+        </select>
+        <div id="st-scheme-drawing" class="stat-scheme" role="img" aria-label=""></div>
+        <label for="st-length" id="st-length-label"></label><div class="stat-number"><input id="st-length" type="text" inputmode="decimal" value="5"><span>m</span></div>
+        <div id="st-overhang-fields" hidden><label for="st-overhang" id="st-overhang-label"></label><div class="stat-number"><input id="st-overhang" type="text" inputmode="decimal" value="1"><span>m</span></div></div>
+        <h3 id="st-material-title"></h3>
+        <div class="stat-material-grid">
+          <label for="st-e" id="st-e-label"></label><div class="stat-number"><input id="st-e" type="text" inputmode="decimal" value="210"><span>GPa</span></div>
+          <label for="st-i" id="st-i-label"></label><div class="stat-number"><input id="st-i" type="text" inputmode="decimal" value="800"><span>cm⁴</span></div>
+          <label for="st-a" id="st-a-label"></label><div class="stat-number"><input id="st-a" type="text" inputmode="decimal" value="10"><span>cm²</span></div>
+        </div>
+      </section>
+      <section class="stat-card">
+        <h3 id="st-load-title"></h3>
+        <div class="stat-case-tabs" role="group" aria-label="Caso di calcolo"><button id="st-case-uls" type="button" aria-pressed="true">SLU · resistenza</button><button id="st-case-sls" type="button" aria-pressed="false">SLE · deformazioni</button></div>
+        <p id="st-case-note" class="stat-sign-note">Inserisci separatamente le azioni già combinate per SLU e SLE.</p>
+        <label class="stat-check"><input id="st-q-on" type="checkbox" checked><span id="st-q-check"></span></label>
+        <div id="st-q-fields" class="stat-load-fields">
+          <label for="st-q-type" id="st-q-type-label"></label><select id="st-q-type"><option value="uniform"></option><option value="linear"></option></select>
+          <label for="st-q" id="st-q-label"></label><div class="stat-number"><input id="st-q" type="text" inputmode="decimal" value="5"><span>kN/m</span></div>
+          <div id="st-qb-wrap" hidden><label for="st-qb" id="st-qb-label"></label><div class="stat-number"><input id="st-qb" type="text" inputmode="decimal" value="5"><span>kN/m</span></div></div>
+          <label for="st-qx0" id="st-qx0-label"></label><div class="stat-number"><input id="st-qx0" type="text" inputmode="decimal" value="0"><span>m</span></div>
+          <label for="st-qx1" id="st-qx1-label"></label><div class="stat-number"><input id="st-qx1" type="text" inputmode="decimal" value="5"><span>m</span></div>
+        </div>
+        <label class="stat-check"><input id="st-g-on" type="checkbox"><span id="st-g-check"></span></label>
+        <div id="st-g-fields" class="stat-load-fields" hidden><label for="st-g-rho" id="st-g-rho-label"></label><div class="stat-number"><input id="st-g-rho" type="text" inputmode="decimal" value="7850"><span>kg/m³</span></div></div>
+        <label class="stat-check"><input id="st-t-on" type="checkbox"><span id="st-t-check"></span></label>
+        <div id="st-t-fields" class="stat-load-fields" hidden><label for="st-t-alpha" id="st-t-alpha-label"></label><div class="stat-number"><input id="st-t-alpha" type="text" inputmode="decimal" value="12"><span>10⁻⁶/°C</span></div><label for="st-t-delta" id="st-t-delta-label"></label><div class="stat-number"><input id="st-t-delta" type="text" inputmode="decimal" value="30"><span>°C</span></div></div>
+        <label class="stat-check"><input id="st-p-on" type="checkbox"><span id="st-p-check"></span></label>
+        <div id="st-p-fields" class="stat-load-fields" hidden>
+          <label for="st-p" id="st-p-label"></label><div class="stat-number"><input id="st-p" type="text" inputmode="decimal" value="10"><span>kN ↓</span></div>
+          <label for="st-px" id="st-px-label"></label><div class="stat-number"><input id="st-px" type="text" inputmode="decimal" value="2.5"><span>m</span></div>
+        </div>
+        <label class="stat-check"><input id="st-n-on" type="checkbox"><span id="st-n-check"></span></label>
+        <div id="st-n-fields" class="stat-load-fields" hidden>
+          <label for="st-n" id="st-n-label"></label><div class="stat-number"><input id="st-n" type="text" inputmode="decimal" value="10"><span>kN →</span></div>
+          <label for="st-nx" id="st-nx-label"></label><div class="stat-number"><input id="st-nx" type="text" inputmode="decimal" value="2.5"><span>m</span></div>
+        </div>
+        <label class="stat-check"><input id="st-m-on" type="checkbox"><span id="st-m-check">Coppia / Momento concentrato</span></label>
+        <div id="st-m-fields" class="stat-load-fields" hidden>
+          <label for="st-m-val" id="st-m-val-label">Momento M₀ (↺ positivo)</label><div class="stat-number"><input id="st-m-val" type="text" inputmode="decimal" value="15"><span>kN·m</span></div>
+          <label for="st-mx" id="st-mx-label">Posizione x da A</label><div class="stat-number"><input id="st-mx" type="text" inputmode="decimal" value="2.5"><span>m</span></div>
+        </div>
+        <p class="stat-sign-note" id="st-load-note"></p>
+        <button id="st-calculate" type="button" class="pill"></button>
+        <p id="st-error" class="stat-error" role="alert" hidden></p>
+      </section>
+    </div>
+    <p class="stat-assumption" id="st-assumption"></p>
+    <details class="stat-formula-card" open><summary id="st-formula-title"></summary><p id="st-formula-note"></p><p id="st-formula-scroll"></p><div class="stat-formula-scroll"><table class="stat-formula-table" id="st-formula-table"></table></div></details>
+    <div id="st-results" hidden>
+      <div class="print-header"><h1>Relazione di Calcolo Strutturale</h1><p id="st-print-meta">Calcolatore · Tommaso Mastrobattista</p></div>
+      <div class="stat-result-grid"><section class="stat-card"><h3 id="st-reactions-title"></h3><div id="st-reactions"></div></section><section class="stat-card"><h3 id="st-max-title"></h3><div id="st-maxima"></div></section></div>
+      <section class="stat-card stat-section-card">
+        <h3 id="st-sec-title">Verifica tensionale di resistenza della sezione</h3>
+        <div class="stat-material-grid">
+          <label for="st-sec-type" id="st-sec-type-label">Profilo / Sezione</label>
+          <select id="st-sec-type">
+            <optgroup label="Travi in acciaio IPE">
+              <option value="ipe100">IPE 100</option>
+              <option value="ipe140">IPE 140</option>
+              <option value="ipe180">IPE 180</option>
+              <option value="ipe200" selected>IPE 200</option>
+              <option value="ipe240">IPE 240</option>
+              <option value="ipe270">IPE 270</option>
+              <option value="ipe300">IPE 300</option>
+            </optgroup>
+            <optgroup label="Travi in acciaio HEA">
+              <option value="hea100">HEA 100</option>
+              <option value="hea140">HEA 140</option>
+              <option value="hea180">HEA 180</option>
+              <option value="hea200">HEA 200</option>
+            </optgroup>
+            <optgroup label="Sezione Rettangolare (Legno / Cemento / Acciaio)">
+              <option value="rect">Rettangolare b × h</option>
+            </optgroup>
+            <optgroup label="Personalizzata">
+              <option value="custom">Modulo Wel manuale</option>
+            </optgroup>
+          </select>
+        </div>
+        <div id="st-sec-rect-fields" class="stat-material-grid" hidden>
+          <label for="st-sec-b">Base b</label><div class="stat-number"><input id="st-sec-b" type="text" inputmode="decimal" value="120"><span>mm</span></div>
+          <label for="st-sec-h">Altezza h</label><div class="stat-number"><input id="st-sec-h" type="text" inputmode="decimal" value="240"><span>mm</span></div>
+        </div>
+        <div id="st-sec-custom-fields" class="stat-material-grid" hidden>
+          <label for="st-sec-wel">Modulo Wel</label><div class="stat-number"><input id="st-sec-wel" type="text" inputmode="decimal" value="200"><span>cm³</span></div>
+        </div>
+        <h4>Geometria del profilo selezionato</h4>
+        <p class="stat-geometry-note" id="st-profile-note"></p>
+        <div class="stat-material-grid">
+          <label for="st-prof-h">Altezza h</label><div class="stat-number"><input id="st-prof-h" type="text" inputmode="decimal" value=""><span>mm</span></div>
+          <label for="st-prof-b">Larghezza b</label><div class="stat-number"><input id="st-prof-b" type="text" inputmode="decimal" value=""><span>mm</span></div>
+          <label for="st-prof-tw">Spessore anima tw</label><div class="stat-number"><input id="st-prof-tw" type="text" inputmode="decimal" value=""><span>mm</span></div>
+          <label for="st-prof-tf">Spessore ala tf</label><div class="stat-number"><input id="st-prof-tf" type="text" inputmode="decimal" value=""><span>mm</span></div>
+          <label for="st-prof-r">Raccordo r</label><div class="stat-number"><input id="st-prof-r" type="text" inputmode="decimal" value=""><span>mm</span></div>
+          <label for="st-prof-wel">Modulo elastico Wel,y</label><div class="stat-number"><input id="st-prof-wel" type="text" inputmode="decimal" value=""><span>cm³</span></div>
+        </div>
+        <h4>Parametri di calcolo EN 1993-1-1</h4>
+        <div class="stat-material-grid">
+          <label for="st-ec3-class">Classe della sezione (auto / manuale)</label><select id="st-ec3-class"><option value="auto" selected>Automatica dal profilo</option><option value="">Da impostare dopo modifica quote</option><option value="1">Classe 1 (manuale)</option><option value="2">Classe 2 (manuale)</option><option value="3">Classe 3 (manuale)</option><option value="4">Classe 4 (manuale)</option></select>
+          <label for="st-wpl">Wpl,y (classi 1–2)</label><div class="stat-number"><input id="st-wpl" type="text" inputmode="decimal" value=""><span>cm³</span></div>
+          <label for="st-aeff">Aeff (classe 4)</label><div class="stat-number"><input id="st-aeff" type="text" inputmode="decimal" value=""><span>cm²</span></div>
+          <label for="st-weff">Weff,y (classe 4)</label><div class="stat-number"><input id="st-weff" type="text" inputmode="decimal" value=""><span>cm³</span></div>
+          <label for="st-av">Area resistente a taglio Av,z</label><div class="stat-number"><input id="st-av" type="text" inputmode="decimal" value=""><span>cm²</span></div>
+          <label for="st-iz">Momento d’inerzia debole Iz</label><div class="stat-number"><input id="st-iz" type="text" inputmode="decimal" value=""><span>cm⁴</span></div>
+          <label for="st-it">Costante torsionale It</label><div class="stat-number"><input id="st-it" type="text" inputmode="decimal" value=""><span>cm⁴</span></div>
+          <label for="st-iw">Costante d’imbozzamento Iw</label><div class="stat-number"><input id="st-iw" type="text" inputmode="decimal" value=""><span>cm⁶</span></div>
+          <label for="st-lcry">Lunghezza libera Lcr,y</label><div class="stat-number"><input id="st-lcry" type="text" inputmode="decimal" value=""><span>m</span></div>
+          <label for="st-lcrz">Lunghezza libera Lcr,z</label><div class="stat-number"><input id="st-lcrz" type="text" inputmode="decimal" value=""><span>m</span></div>
+          <label for="st-lb">Lunghezza non controventata Lb</label><div class="stat-number"><input id="st-lb" type="text" inputmode="decimal" value=""><span>m</span></div>
+          <label for="st-c1">Fattore del diagramma C1</label><div class="stat-number"><input id="st-c1" type="text" inputmode="decimal" value="1"><span>—</span></div>
+          <label for="st-mcr-manual">Mcr manuale (schemi ≠ semplice)</label><div class="stat-number"><input id="st-mcr-manual" type="text" inputmode="decimal" value=""><span>kN·m</span></div>
+          <label for="st-alpha-y">Imperfezione curva y (αy)</label><div class="stat-number"><input id="st-alpha-y" type="text" inputmode="decimal" value="0.21"><span>—</span></div>
+          <label for="st-alpha-z">Imperfezione curva z (αz)</label><div class="stat-number"><input id="st-alpha-z" type="text" inputmode="decimal" value="0.34"><span>—</span></div>
+          <label for="st-alpha-lt">Imperfezione curva LTB (αLT)</label><div class="stat-number"><input id="st-alpha-lt" type="text" inputmode="decimal" value="0.34"><span>—</span></div>
+        </div>
+        <div class="stat-material-grid" style="margin-top:.4rem">
+          <label for="st-sec-mat" id="st-sec-mat-label">Materiale / Resistenza f_yd</label>
+          <select id="st-sec-mat">
+            <option value="235">Acciaio S235 (235 MPa)</option>
+            <option value="275" selected>Acciaio S275 (275 MPa)</option>
+            <option value="355">Acciaio S355 (355 MPa)</option>
+            <option value="custom">Valore personalizzato...</option>
+          </select>
+        </div>
+        <div id="st-sec-mat-custom-wrap" class="stat-material-grid" hidden>
+          <label for="st-sec-mat-custom">Resistenza caratteristica f_yk</label><div class="stat-number"><input id="st-sec-mat-custom" type="text" inputmode="decimal" value="355"><span>MPa</span></div>
+        </div>
+        <div class="stat-material-grid"><label for="st-gamma-m0">γ<sub>M0</sub> (Italia)</label><div class="stat-number"><input id="st-gamma-m0" type="text" inputmode="decimal" value="1.05"><span>—</span></div><label for="st-gamma-m1">γ<sub>M1</sub> (Italia)</label><div class="stat-number"><input id="st-gamma-m1" type="text" inputmode="decimal" value="1.05"><span>—</span></div></div>
+        <div id="st-sec-result" class="stat-verify-box"></div>
+        <div class="stat-material-grid"><label for="st-sle-limit">Limite freccia SLE (L/n)</label><div class="stat-number"><input id="st-sle-limit" type="text" inputmode="numeric" value="250"><span>n</span></div></div>
+        <p class="stat-note">I profili IPE/HEA sono precaricati dal catalogo ArcelorMittal. Inserisci le lunghezze di instabilità in base ai controventi reali. Per classi 4 servono Aeff e Weff da EN 1993-1-5. M<sub>cr</sub> automatico usa appoggi a forcella e carico al centro di taglio; per gli altri schemi va inserito Mcr calcolato per i vincoli effettivi. C1=1 è un’ipotesi cautelativa per il caso standard. Le azioni SLU e SLE vanno inserite separatamente già combinate.</p>
+        <div class="stat-actions">
+          <button id="st-export-png" type="button" class="stat-action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="st-btn-png-label">Scarica diagrammi (PNG)</span>
+          </button>
+          <button id="st-print-report" type="button" class="stat-action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span id="st-btn-print-label">Stampa relazione (A4)</span>
+          </button>
+        </div>
+      </section>
+      <div class="stat-diagrams">
+        <section class="stat-card"><h3 id="st-n-title"></h3><div id="st-n-plot" class="stat-plot"></div></section>
+        <section class="stat-card"><h3 id="st-v-title"></h3><div id="st-v-plot" class="stat-plot"></div></section>
+        <section class="stat-card"><h3 id="st-m-title"></h3><div id="st-m-plot" class="stat-plot"></div><p id="st-m-sign" class="stat-sign-note"></p></section>
+        <section class="stat-card"><h3 id="st-d-title"></h3><div id="st-d-plot" class="stat-plot"></div></section>
+      </div>
+    </div>
+  </div>
+  <div id="mode-graph" class="mode" hidden>
+    <section class="graph-intro explain"><h2 id="g-title">Studio di funzione</h2><p id="g-intro">Scrivi una funzione di x: visualizza il grafico e imparane le proprietà.</p></section>
+    <section class="graph-controls conv" aria-label="Grafici">
+      <div class="field"><label for="g-fn" id="g-fn-label">Funzione o disequazione</label><div class="graph-input"><span id="g-input-prefix">f(x) =</span><textarea id="g-fn" rows="2" placeholder="Es. (x+1)/(x-2)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="g-help">x^2 - 4</textarea></div><div class="graph-math-tools" role="group" aria-label="Simboli matematici"><div class="graph-tool-group"><span id="g-tools-structure">Struttura</span><button type="button" data-graph-insert="fraction" id="g-insert-fraction">Frazione</button><button type="button" data-graph-insert="power">xⁿ</button><button type="button" data-graph-insert="sqrt">√</button><button type="button" data-graph-insert="abs">|x|</button></div><div class="graph-tool-group"><span id="g-tools-functions">Funzioni</span><button type="button" data-graph-insert="sin">sin</button><button type="button" data-graph-insert="cos">cos</button><button type="button" data-graph-insert="tan">tan</button><button type="button" data-graph-insert="ln">ln</button><button type="button" data-graph-insert="log">log</button><button type="button" data-graph-insert="exp">exp</button><button type="button" data-graph-insert="pi">π</button></div><div class="graph-tool-group"><span id="g-tools-relations">Confronto</span><button type="button" data-graph-insert="&lt;">&lt;</button><button type="button" data-graph-insert="≤">≤</button><button type="button" data-graph-insert="&gt;">&gt;</button><button type="button" data-graph-insert="≥">≥</button></div></div><small id="g-help">Scrivi con x^2 per le potenze, sqrt(x) per le radici e (x+1)/(x-2) per le frazioni. Premi Invio per disegnare.</small></div>
+      <div class="graph-range"><label><span id="g-xmin-label">x minimo</span><input id="g-xmin" type="number" value="-5" step="any"></label><label><span id="g-xmax-label">x massimo</span><input id="g-xmax" type="number" value="5" step="any"></label><button type="button" class="pill" id="g-draw">Disegna</button></div>
+      <div class="graph-examples" id="g-examples"><span id="g-ex-label">Prova:</span><button type="button" data-fn="x^2 - 4">Parabola</button><button type="button" data-fn="sin(x)">Seno</button><button type="button" data-fn="1/x">Iperbole</button><button type="button" data-fn="e^(-x^2)">Gaussiana</button><button type="button" data-fn="sqrt(x + 4)">Radice</button><button type="button" data-fn="ln(x)">Logaritmo</button><button type="button" data-fn="|x| - 2">Valore assoluto</button><button type="button" data-fn="(x+1)/(x-2) ≥ 0">Disequazione</button></div>
+    </section>
+    <section class="graph-card">
+      <div class="graph-heading"><h2 id="g-plot-title">Grafico di f(x)</h2><span id="g-coords" aria-live="polite"></span></div>
+      <div class="graph-canvas-wrap"><canvas id="g-canvas" aria-label="Grafico della funzione"></canvas><div id="g-error" role="alert" hidden></div></div>
+      <div class="graph-view-controls" role="group" aria-label="Esplora il grafico"><span id="g-view-label">Esplora</span><button type="button" id="g-zoom-out" aria-label="Riduci zoom">−</button><button type="button" id="g-zoom-in" aria-label="Aumenta zoom">+</button><button type="button" id="g-view-reset">Ripristina</button></div><div class="graph-legend" id="g-legend"><span><i class="legend-root"></i><span id="g-legend-root">Zeri</span></span><span><i class="legend-max"></i><span id="g-legend-max">Massimo</span></span><span><i class="legend-min"></i><span id="g-legend-min">Minimo</span></span><span><i class="legend-inflection"></i><span id="g-legend-inflection">Flessi</span></span></div>
+      <div class="graph-toolbar">
+        <label class="graph-tool-check"><input id="g-tangent-on" type="checkbox"><span id="g-tangent-label">Retta tangente e pendenza f'(x)</span></label>
+        <button id="g-export-png" type="button" class="stat-action-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="g-btn-png-label">Scarica grafico (PNG)</span>
+        </button>
+      </div>
+      <p class="graph-tip" id="g-tip">Tocca o sposta il cursore sul grafico per leggere le coordinate. Pinch o rotellina per ingrandire.</p>
+    </section>
+    <section class="graph-study"><h2 id="g-study-title">Studio della funzione</h2><p class="note" id="g-study-note">Analisi numerica nell’intervallo visualizzato; non è una dimostrazione simbolica. Zeri, estremi e discontinuità sono stime.</p><div id="g-study" class="graph-results"></div></section>
+    <details class="how graph-learn" open><summary id="g-learn-title">Come leggere lo studio di funzione</summary><div id="g-learn"></div></details>
+  </div>
+
+  <div id="spotlight-backdrop" hidden>
+    <div id="spotlight-dialog" role="dialog" aria-modal="true" aria-label="Ricerca rapida">
+      <div class="sp-head">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5 17 17"/></svg>
+        <input id="sp-input" type="search" placeholder="Cerca unità, formule, valute, strumenti statici..." autocomplete="off" spellcheck="false">
+        <button type="button" class="sp-esc" id="sp-close" aria-label="Chiudi ricerca">ESC</button>
+      </div>
+      <ul id="sp-results" class="sp-list"></ul>
+      <div class="sp-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> Naviga</span>
+        <span><kbd>↵</kbd> Seleziona</span>
+        <span><kbd>ESC</kbd> Chiudi</span>
+      </div>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script src="./version.js"></script>
+<script src="./lib/pure.js"></script>
+<script src="./app.js"></script>
+<script>
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js?v='+(typeof APP_VERSION!=='undefined'?APP_VERSION:'2'),{scope:'./',updateViaCache:'none'}).catch(function(){});});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# HTML, service worker e manifest: sempre freschi, mai in cache HTTP.
+# (L'offline è gestito dal service worker, che usa la versione in version.js.)
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/*.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+# JS e CSS dell'app: no-cache via HTTP; il service worker li salva in una
+# cache con nome legato alla versione (version.js), quindi a ogni nuova
+# versione vengono riscaricati.
+*.js
+  Cache-Control: no-cache
+*.css
+  Cache-Control: no-cache
+# Icone (asset con versione nel nome del file): cache lunga, contenuto stabile.
+/icons/*.png
+  Content-Type: image/png
+  Cache-Control: public, max-age=31536000, immutable
+/icons/*.svg
+  Content-Type: image/svg+xml
+  Cache-Control: public, max-age=31536000, immutable
+/icons/*
+  Cache-Control: public, max-age=31536000, immutable
+/apple-touch-icon-v221.png
+  Content-Type: image/png
+  Cache-Control: public, max-age=31536000, immutable
+/favicon.ico
+  Content-Type: image/x-icon
+  Cache-Control: public, max-age=31536000, immutable
