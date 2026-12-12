@@ -1684,3 +1684,12 @@ details.how>summary,.stat-formula-card>summary{min-height:44px;display:flex;alig
 @media(prefers-reduced-motion:reduce){
   #swap:active,#cswap:active{transform:none}
 }
+
+/* ============================================================
+   v2.2.6 — Niente linea divisoria sotto il tasto di scambio
+   Segnalazione di Tommaso: la hairline su cui stava il tasto
+   in Unità e Valute non si deve vedere. Il tasto resta centrato
+   in flusso tra blocco Da e blocco A, stessa spaziatura,
+   rotazione accumulata e animazione invariate.
+   ============================================================ */
+#swap::before,#cswap::before{content:none}
