@@ -566,12 +566,35 @@ $('#cats').addEventListener('click',e=>{
 $('#v').addEventListener('input',e=>{S.v=e.target.value;update();});
 $('#sf').addEventListener('change',e=>{S.fi=+e.target.value;update();});
 $('#st').addEventListener('change',e=>{S.ti=+e.target.value;update();});
-$('#swap').addEventListener('click',()=>{[S.fi,S.ti]=[S.ti,S.fi];update();});
+/* Animazione switch (v2.2.4): l'icona con le frecce ruota di 180° a ogni
+   scambio, accumulando la rotazione (non torna indietro di scatto), e i due
+   blocchi Da/A si scambiano con un breve scorrimento reciproco. Il calcolo
+   resta immediato e click rapidi ripetuti non si bloccano: le animazioni
+   in corso vengono annullate e ripartono dallo stato corrente. */
+function animateSwap(btn){
+  if(!btn) return;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rot=(parseFloat(btn.dataset.swapRot)||0)+180;
+  btn.dataset.swapRot=String(rot);
+  btn.style.setProperty('--swap-rot',rot+'deg');
+  const conv=btn.closest('.conv');
+  if(conv&&typeof conv.animate==='function'){
+    const fields=conv.querySelectorAll(':scope > .field');
+    if(fields.length>=2){
+      const opts={duration:400,easing:'cubic-bezier(.2,.8,.25,1)'};
+      fields.forEach(f=>{if(f.getAnimations)f.getAnimations().forEach(a=>a.cancel());});
+      fields[0].animate([{transform:'translateY(14px)',opacity:.35},{transform:'translateY(0)',opacity:1}],opts);
+      fields[1].animate([{transform:'translateY(-14px)',opacity:.35},{transform:'translateY(0)',opacity:1}],opts);
+    }
+  }
+  if(typeof haptic==='function') haptic(12);
+}
+$('#swap').addEventListener('click',e=>{[S.fi,S.ti]=[S.ti,S.fi];update();animateSwap(e.currentTarget);});
 $('#list').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   const i=+b.dataset.i;
-  if(i===S.fi){[S.fi,S.ti]=[S.ti,S.fi];} else {S.ti=i;}
-  update();
+  const swapped=i===S.fi; if(swapped){[S.fi,S.ti]=[S.ti,S.fi];} else {S.ti=i;}
+  update(); if(swapped) animateSwap($('#swap'));
 });
 $('#copy').addEventListener('click',async()=>{
   const t=$('#res').dataset.plain;
@@ -598,8 +621,8 @@ $('#kirchhoff-host').addEventListener('input',e=>{
 $('#info').addEventListener('click',e=>{
   const b=e.target.closest('button.chip'); if(!b) return;
   const i=+b.dataset.i;
-  if(i===S.fi){[S.fi,S.ti]=[S.ti,S.fi];} else {S.ti=i;}
-  update();
+  const swapped=i===S.fi; if(swapped){[S.fi,S.ti]=[S.ti,S.fi];} else {S.ti=i;}
+  update(); if(swapped) animateSwap($('#swap'));
 });
 
 /* ricerca */
@@ -1668,16 +1691,22 @@ const SUN_I=`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-w
 const MOON_I=`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/></svg>`;
 function effTheme(){const t=document.documentElement.getAttribute('data-theme');if(t==='light'||t==='dark')return t;return(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}
 function applyTheme(){const t=effTheme(),b=document.querySelector('#theme');const meta=document.querySelector('#meta-theme-color');if(meta)meta.setAttribute('content',t==='dark'?'#000000':'#F5F5F7');if(!b)return;b.innerHTML=t==='dark'?SUN_I:MOON_I;const l=t==='dark'?T2('thL'):T2('thD');b.setAttribute('aria-label',l);b.title=l;}
-document.querySelector('#theme').addEventListener('click',()=>{const n=effTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('convertitore-theme',n);}catch(e){}applyTheme();});
-try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!document.documentElement.getAttribute('data-theme'))applyTheme();});}catch(e){}
+/* Tema: all'avvio segue il sistema (script in head, prima del paint).
+   Il pulsante cambia manualmente solo per questa sessione: la scelta non
+   viene salvata, così al prossimo avvio vale di nuovo il sistema. Se il
+   sistema cambia tema mentre l'app è aperta e l'utente non ha forzato
+   manualmente in questa sessione, l'app lo segue in tempo reale. */
+let themeManual=false;
+document.querySelector('#theme').addEventListener('click',()=>{themeManual=true;const n=effTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);document.documentElement.style.colorScheme=n;applyTheme();});
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(themeManual)return;const n=e.matches?'dark':'light';document.documentElement.setAttribute('data-theme',n);document.documentElement.style.colorScheme=n;applyTheme();});}catch(e){}
 (function(){const ex=document.querySelector('#expl');try{if(localStorage.getItem('convertitore-expl')==='0')ex.open=false;}catch(e){}ex.addEventListener('toggle',()=>{try{localStorage.setItem('convertitore-expl',ex.open?'1':'0');}catch(e){}});})();
 document.querySelector('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b)setMode(b.dataset.mode);});
 $('#ca').addEventListener('input',e=>{C.a=e.target.value;renderCur();});
 $('#cf').addEventListener('change',e=>{C.f=e.target.value;savePairHistory();renderCur();});
 $('#ct').addEventListener('change',e=>{C.t=e.target.value;savePairHistory();renderCur();});
-$('#cswap').addEventListener('click',()=>{[C.f,C.t]=[C.t,C.f];savePairHistory();renderCur();});
+$('#cswap').addEventListener('click',e=>{[C.f,C.t]=[C.t,C.f];savePairHistory();renderCur();animateSwap(e.currentTarget);});
 $('#cflt').addEventListener('input',renderCur);
-$('#clist').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;if(b.dataset.c===C.f){[C.f,C.t]=[C.t,C.f];}else{C.t=b.dataset.c;}savePairHistory();renderCur();});
+$('#clist').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const swapped=b.dataset.c===C.f; if(swapped){[C.f,C.t]=[C.t,C.f];}else{C.t=b.dataset.c;}savePairHistory();renderCur();if(swapped)animateSwap($('#cswap'));});
 $('#cref').addEventListener('click',()=>refreshRates(true));
 $('#ccopy').addEventListener('click',()=>copyText($('#cres').dataset.plain,$('#ccs')));
 $('#sseg').addEventListener('click',e=>{

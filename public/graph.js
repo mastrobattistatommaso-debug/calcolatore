@@ -98,7 +98,7 @@ function drawGraph(updateStudy=true){
   const sampleCount=Math.min(1400,Math.max(600,Math.ceil(W*1.5))),samples=new Float64Array(sampleCount+1);for(let k=0;k<=sampleCount;k++){const x=xmin+(xmax-xmin)*k/sampleCount;samples[k]=fn(x);}const ys=Array.from(samples).filter(y=>Number.isFinite(y)&&Math.abs(y)<1e12).sort((x,y)=>x-y);
   if(ys.length<2)throw Error('empty');let ymin=ys[Math.floor(ys.length*.02)],ymax=ys[Math.floor(ys.length*.98)];if(!Number.isFinite(ymin)||!Number.isFinite(ymax)||Math.abs(ymax-ymin)<1e-12){ymin-=1;ymax+=1;}const pad=(ymax-ymin)*.12;ymin-=pad;ymax+=pad;
   const X=x=>px+(x-xmin)/(xmax-xmin)*pw,Y=y=>py+(ymax-y)/(ymax-ymin)*ph;
-  const css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--ink').trim()||'#222',mut=css.getPropertyValue('--muted').trim()||'#888',line=css.getPropertyValue('--line').trim()||'#ddd',accent=css.getPropertyValue('--accent').trim()||'#3457db';ctx.clearRect(0,0,W,H);ctx.font='12px system-ui';ctx.lineWidth=1;ctx.strokeStyle=line;ctx.fillStyle=mut;
+  const css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--ink').trim()||'#222',mut=css.getPropertyValue('--muted').trim()||'#888',line=css.getPropertyValue('--line').trim()||'#ddd',accent=css.getPropertyValue('--accent').trim()||'#0071E3',positive=css.getPropertyValue('--positive').trim()||'#1F7A34',warning=css.getPropertyValue('--warning').trim()||'#B25000',secondary=css.getPropertyValue('--secondary').trim()||'#5E5CE6',surface=css.getPropertyValue('--surface').trim()||'#fff';ctx.clearRect(0,0,W,H);ctx.font='12px system-ui';ctx.lineWidth=1;ctx.strokeStyle=line;ctx.fillStyle=mut;
   const niceStep=range=>{const raw=range/6,p=10**Math.floor(Math.log10(raw)),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p;};
   const sx=niceStep(xmax-xmin),sy=niceStep(ymax-ymin);for(let x=Math.ceil(xmin/sx)*sx;x<=xmax+sx*1e-8;x+=sx){ctx.beginPath();ctx.moveTo(X(x),py);ctx.lineTo(X(x),py+ph);ctx.stroke();ctx.textAlign='center';ctx.fillText(gf(x),X(x),py+ph+17);}for(let y=Math.ceil(ymin/sy)*sy;y<=ymax+sy*1e-8;y+=sy){ctx.beginPath();ctx.moveTo(px,Y(y));ctx.lineTo(px+pw,Y(y));ctx.stroke();ctx.textAlign='right';ctx.fillText(gf(y),px-9,Y(y)+4);}ctx.strokeStyle=mut;ctx.lineWidth=1.6;if(xmin<=0&&xmax>=0){ctx.beginPath();ctx.moveTo(X(0),py);ctx.lineTo(X(0),py+ph);ctx.stroke();}if(ymin<=0&&ymax>=0){ctx.beginPath();ctx.moveTo(px,Y(0));ctx.lineTo(px+pw,Y(0));ctx.stroke();}ctx.fillStyle=ink;ctx.font='600 12px system-ui';ctx.textAlign='left';ctx.fillText(relation?(LANG==='en'?'f(x) − g(x)':'f(x) − g(x)'):(LANG==='en'?'y = f(x)':'y = f(x)'),px+4,py-12);ctx.textAlign='right';ctx.fillText('x',px+pw,py+ph+36);
   ctx.beginPath();ctx.strokeStyle=css.getPropertyValue('--surface').trim()||'#fff';ctx.lineWidth=5.8;let started=false,last=null;for(let k=0;k<samples.length;k++){const x=xmin+(xmax-xmin)*k/sampleCount,y=samples[k];if(!Number.isFinite(y)||Math.abs(y)>Math.max(Math.abs(ymin),Math.abs(ymax))*6){started=false;last=null;continue;}const yy=Y(y);if(yy<py-40||yy>py+ph+40){started=false;last=null;continue;}if(last&&Math.abs(y-last.y)>(ymax-ymin)*.45){started=false;}if(!started){ctx.moveTo(X(x),yy);started=true;}else ctx.lineTo(X(x),yy);last={x,y};}ctx.stroke();ctx.strokeStyle=accent;ctx.lineWidth=3.1;ctx.stroke();
@@ -113,9 +113,9 @@ function drawGraph(updateStudy=true){
   // Notable points visual markers
   const st=GSTATE.study;
   if(st){
-   st.roots.forEach(rx=>{if(rx>=xmin&&rx<=xmax){const cxp=X(rx),cyp=Y(0);ctx.beginPath();ctx.arc(cxp,cyp,5,0,2*Math.PI);ctx.fillStyle='#2E9E62';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();}});
-   st.ext.forEach(e=>{if(e.x>=xmin&&e.x<=xmax&&e.y>=ymin&&e.y<=ymax){const cxp=X(e.x),cyp=Y(e.y);ctx.beginPath();ctx.arc(cxp,cyp,5.5,0,2*Math.PI);ctx.fillStyle=(e.type==='Maximum'||e.type==='Massimo')?'#E8890C':'#0071E3';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();}});
-   st.inflections.forEach(p=>{if(p.x>=xmin&&p.x<=xmax&&p.y>=ymin&&p.y<=ymax){const cxp=X(p.x),cyp=Y(p.y);ctx.beginPath();ctx.arc(cxp,cyp,4.5,0,2*Math.PI);ctx.fillStyle='#5E5CE6';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();}});
+   st.roots.forEach(rx=>{if(rx>=xmin&&rx<=xmax){const cxp=X(rx),cyp=Y(0);ctx.beginPath();ctx.arc(cxp,cyp,5,0,2*Math.PI);ctx.fillStyle=positive;ctx.fill();ctx.strokeStyle=surface;ctx.lineWidth=1.5;ctx.stroke();}});
+   st.ext.forEach(e=>{if(e.x>=xmin&&e.x<=xmax&&e.y>=ymin&&e.y<=ymax){const cxp=X(e.x),cyp=Y(e.y);ctx.beginPath();ctx.arc(cxp,cyp,5.5,0,2*Math.PI);ctx.fillStyle=(e.type==='Maximum'||e.type==='Massimo')?warning:accent;ctx.fill();ctx.strokeStyle=surface;ctx.lineWidth=1.5;ctx.stroke();}});
+   st.inflections.forEach(p=>{if(p.x>=xmin&&p.x<=xmax&&p.y>=ymin&&p.y<=ymax){const cxp=X(p.x),cyp=Y(p.y);ctx.beginPath();ctx.arc(cxp,cyp,4.5,0,2*Math.PI);ctx.fillStyle=secondary;ctx.fill();ctx.strokeStyle=surface;ctx.lineWidth=1.5;ctx.stroke();}});
   }
 
   // Tangent line drawing
@@ -126,16 +126,16 @@ function drawGraph(updateStudy=true){
     const h=Math.max(1e-5,Math.abs(x0)*1e-5,(xmax-xmin)*1e-4);
     const m=(fn(x0+h)-fn(x0-h))/(2*h);
     if(Number.isFinite(m)){
-     ctx.save();ctx.beginPath();ctx.setLineDash([6,4]);ctx.strokeStyle='#E8890C';ctx.lineWidth=2;
+     ctx.save();ctx.beginPath();ctx.setLineDash([6,4]);ctx.strokeStyle=warning;ctx.lineWidth=2;
      const yLeft=y0+m*(xmin-x0),yRight=y0+m*(xmax-x0);
      ctx.moveTo(X(xmin),Y(yLeft));ctx.lineTo(X(xmax),Y(yRight));ctx.stroke();
      ctx.restore();
-     ctx.beginPath();ctx.arc(X(x0),Y(y0),6,0,2*Math.PI);ctx.fillStyle='#E8890C';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+     ctx.beginPath();ctx.arc(X(x0),Y(y0),6,0,2*Math.PI);ctx.fillStyle=warning;ctx.fill();ctx.strokeStyle=surface;ctx.lineWidth=2;ctx.stroke();
     }
    }
   }
 
-  if(Number.isFinite(GSTATE.hoverX)&&GSTATE.hoverX>=xmin&&GSTATE.hoverX<=xmax){const hx=GSTATE.hoverX,hy=fn(hx);if(Number.isFinite(hy)&&hy>=ymin&&hy<=ymax){ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle=mut;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(hx),py);ctx.lineTo(X(hx),py+ph);ctx.moveTo(px,Y(hy));ctx.lineTo(px+pw,Y(hy));ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(X(hx),Y(hy),5.5,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore();}}
+  if(Number.isFinite(GSTATE.hoverX)&&GSTATE.hoverX>=xmin&&GSTATE.hoverX<=xmax){const hx=GSTATE.hoverX,hy=fn(hx);if(Number.isFinite(hy)&&hy>=ymin&&hy<=ymax){ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle=mut;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(hx),py);ctx.lineTo(X(hx),py+ph);ctx.moveTo(px,Y(hy));ctx.lineTo(px+pw,Y(hy));ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(X(hx),Y(hy),5.5,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();ctx.strokeStyle=surface;ctx.lineWidth=2;ctx.stroke();ctx.restore();}}
   GSTATE.view={xmin,xmax,ymin,ymax,X,Y,px,py,pw,ph,W,H,fn};
  }catch(e){err.textContent=e.message==='range'?t.rangeErr:t.err;err.hidden=false;document.querySelector('#g-study').innerHTML='';}
 }

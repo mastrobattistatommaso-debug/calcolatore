@@ -1585,3 +1585,74 @@ button:active{transform:scale(.98)}
 .graph-math-tools button,.graph-view-controls button{min-width:44px}
 .graph-range input{min-height:44px}
 details.how>summary,.stat-formula-card>summary{min-height:44px;display:flex;align-items:center}
+
+/* ============================================================
+   v2.2.4 — Animazione switch (tasto con le frecce)
+   L'icona ruota di 180° a ogni scambio accumulando la rotazione
+   (variabile --swap-rot impostata da animateSwap in app.js),
+   con easing morbido tipo Apple. I blocchi Da/A si animano via
+   Web Animations API. Design e calcoli invariati.
+   ============================================================ */
+#swap svg,#cswap svg{
+  transform:rotate(var(--swap-rot,0deg));
+  transition:transform .42s cubic-bezier(.2,.8,.25,1);
+  will-change:transform;
+}
+/* La rotazione è guidata da --swap-rot: niente salto al rilascio del tocco */
+#swap:active svg,#cswap:active svg{transform:rotate(var(--swap-rot,0deg))}
+/* Feedback press che conserva la centratura assoluta del pulsante */
+#swap:active,#cswap:active{transform:translate(-50%,-50%) scale(.94)}
+@media(prefers-reduced-motion:reduce){
+  #swap svg,#cswap svg{transition:none!important;transform:none!important}
+  #swap:active,#cswap:active{transform:translate(-50%,-50%)}
+}
+
+/* ============================================================
+   v2.2.4 — Coerenza colori in tutta l'app
+   Palette unica Apple:
+   - accento principale: blu Apple (#0071E3 chiaro / #0A84FF scuro)
+   - secondario: indaco Apple (#5E5CE6 / #7D7AFF), sempre per
+     elementi secondari (illustrazioni, flessi, diagrammi)
+   - grigi Apple per sfondi, superfici, testi e bordi
+   - semantici: positivo verde, avviso arancio, errore rosso,
+     stessi valori in interfaccia, grafico, badge e avvisi
+   Contrasti testo AA verificati su bianco (chiaro) e su
+   #1C1C1E (scuro).
+   ============================================================ */
+:root{
+  --secondary:#5E5CE6;
+  --positive:#1F7A34; --warning:#B25000; --negative:#D70015;
+  --art-blue:var(--accent); --art-indigo:var(--secondary);
+  --art-teal:var(--positive); --art-secondary:var(--secondary);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --secondary:#7D7AFF;
+  --positive:#30D158; --warning:#FF9F0A; --negative:#FF453A;
+}}
+:root[data-theme="dark"]{
+  --secondary:#7D7AFF;
+  --positive:#30D158; --warning:#FF9F0A; --negative:#FF453A;
+}
+/* Grafico di funzione: legenda = stessi colori dei marcatori canvas */
+.legend-root{background:var(--positive)}
+.legend-max{background:var(--warning)}
+.legend-min{background:var(--accent)}
+.legend-inflection{background:var(--secondary)}
+/* Errori e campi non validi: rosso semantico, non più rossi diversi */
+#v[aria-invalid="true"],.big-in[aria-invalid="true"]{border-bottom-color:var(--negative)}
+.stat-error{color:var(--negative)}
+.graph-canvas-wrap #g-error{color:var(--negative)}
+/* Avviso tassi valute: arancio semantico coerente */
+#crate-warn{border-left:3px solid var(--warning);
+  background:color-mix(in srgb,var(--warning) 8%,var(--surface))}
+/* Badge verifiche statiche: verde/rosso semantici su tinte morbide */
+.stat-badge.ok{background:color-mix(in srgb,var(--positive) 12%,var(--surface));
+  color:var(--positive);border:1px solid color-mix(in srgb,var(--positive) 38%,transparent)}
+.stat-badge.fail{background:color-mix(in srgb,var(--negative) 10%,var(--surface));
+  color:var(--negative);border:1px solid color-mix(in srgb,var(--negative) 36%,transparent)}
+:root[data-theme="dark"] .stat-badge.ok,:root[data-theme="dark"] .stat-badge.fail{
+  background:color-mix(in srgb,currentColor 14%,var(--surface))}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .stat-badge.ok{background:color-mix(in srgb,var(--positive) 16%,var(--surface));color:var(--positive);border-color:color-mix(in srgb,var(--positive) 40%,transparent)}
+  :root:not([data-theme="light"]) .stat-badge.fail{background:color-mix(in srgb,var(--negative) 16%,var(--surface));color:var(--negative);border-color:color-mix(in srgb,var(--negative) 40%,transparent)}
+}
