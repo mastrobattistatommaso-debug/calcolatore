@@ -4,5 +4,5 @@
    index.html / sw.js / manifest restano no-cache, quindi una nuova versione
    viene sempre scaricata; il service worker usa questa versione per il nome
    della cache e ricarica gli asset in cache alla nuova installazione. */
-var APP_VERSION = '2.3.0';
+var APP_VERSION = '2.3.1';
 if (typeof window !== 'undefined') window.APP_VERSION = APP_VERSION;

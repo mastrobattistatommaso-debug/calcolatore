@@ -579,10 +579,10 @@ function animateSwap(btn){
   if(conv&&typeof conv.animate==='function'){
     const fields=conv.querySelectorAll(':scope > .field');
     if(fields.length>=2){
-      const opts={duration:400,easing:'cubic-bezier(.2,.8,.25,1)'};
+      const opts={duration:260,easing:'cubic-bezier(.3,.9,.3,1)'};
       fields.forEach(f=>{if(f.getAnimations)f.getAnimations().forEach(a=>a.cancel());});
-      fields[0].animate([{transform:'translateY(14px)',opacity:.35},{transform:'translateY(0)',opacity:1}],opts);
-      fields[1].animate([{transform:'translateY(-14px)',opacity:.35},{transform:'translateY(0)',opacity:1}],opts);
+      fields[0].animate([{transform:'translateY(10px)',opacity:.5},{transform:'translateY(0)',opacity:1}],opts);
+      fields[1].animate([{transform:'translateY(-10px)',opacity:.5},{transform:'translateY(0)',opacity:1}],opts);
     }
   }
   if(typeof haptic==='function') haptic(12);
@@ -1455,10 +1455,21 @@ function renderCur(){
   const clist=$('#clist');
   const cacheKey=q+'|'+LANG+'|'+C.t;
   if(clist._key!==cacheKey||clist.children.length!==rows.length){
-    clist.innerHTML=rows.length
-      ? rows.map(c=>`<button type='button' data-c='${c}'${c===C.t?" aria-current='true'":''}><span class='n'>${banknoteSVG(c)}<span class='currency-copy'><span class='code'>${c}</span><span class='s'>${esc(curName(c))}</span></span></span><span class='x'>${ok?fmtMoney(cConvert(x,C.f,c)).replace(/e(-?\d+)$/,' × 10<sup>$1</sup>'):'—'}</span></button>`).join('')
-      : `<p class='note' style='padding:.7rem 1rem'>${T2('cNone')}</p>`;
+    /* Elenco lungo (~160 valute): costruito a blocchi tra un frame e
+       l'altro, così il cambio sezione non perde frame. Un token annulla
+       la costruzione se nel frattempo cambia filtro o coppia. */
+    const token=(clist._token=(clist._token||0)+1);
     clist._key=cacheKey;
+    if(!rows.length){clist.innerHTML=`<p class='note' style='padding:.7rem 1rem'>${T2('cNone')}</p>`;}
+    else{
+      const rowHtml=c=>`<button type='button' data-c='${c}'${c===C.t?" aria-current='true'":''}><span class='n'>${banknoteSVG(c)}<span class='currency-copy'><span class='code'>${c}</span><span class='s'>${esc(curName(c))}</span></span></span><span class='x'>${ok?fmtMoney(cConvert(x,C.f,c)).replace(/e(-?\d+)$/,' × 10<sup>$1</sup>'):'—'}</span></button>`;
+      clist.innerHTML=rows.slice(0,40).map(rowHtml).join('');
+      let i=40;
+      const step=()=>{ if(clist._token!==token||i>=rows.length) return;
+        const html=rows.slice(i,i+40).map(rowHtml).join(''); if(clist.insertAdjacentHTML)clist.insertAdjacentHTML('beforeend',html);else clist.innerHTML+=html; i+=40;
+        if(i<rows.length) requestAnimationFrame(step); };
+      if(i<rows.length) requestAnimationFrame(step);
+    }
   } else {
     for(let i=0;i<rows.length;i++){
       const btn=clist.children[i];
@@ -1690,7 +1701,7 @@ function renderScale(){
   const classText=m==='s2s'?`<div>${classify(r1,L1)}</div><div style="margin-top:.45rem">${classify(r2,L2)}</div>`:classify(r1,L1);
   ex.innerHTML=`<p class='final scale-answer'>${esc(e.result)}</p><div class='scale-classification'><strong>${classTitle}</strong>${classText}</div>`+
     `<details class='how'><summary>${T2('sHowTo')}</summary><ol>${e.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${compare}`+
-    `<div class='bars'><div class='bar real'><b>${esc(l1)}</b><div class='track'><i style='width:${w1}%'></i></div>${pct1?`<small>${pct1}</small>`:''}</div><div class='bar'><b>${esc(l2)}</b><div class='track'><i style='width:${w2}%'></i></div>${pct2?`<small>${pct2}</small>`:''}</div></div></details>`;
+    `<div class='bars'><div class='bar real'><b>${esc(l1)}</b><div class='track'><i style='width:100%;transform-origin:0 50%;transform:scaleX(${w1/100})'></i></div>${pct1?`<small>${pct1}</small>`:''}</div><div class='bar'><b>${esc(l2)}</b><div class='track'><i style='width:100%;transform-origin:0 50%;transform:scaleX(${w2/100})'></i></div>${pct2?`<small>${pct2}</small>`:''}</div></div></details>`;
   if(m==='s2s'){eq.hidden=true;return;}
   eq.hidden=false;
   const dr=[[1,'mm'],[5,'mm'],[1,'cm'],[10,'cm']].map(a=>{const u=us.find(z=>z.id===a[1]);return `<li>${fmt(a[0])} ${usym(u)} → ${nice(a[0]*u.f*r1)}</li>`;}).join('');
@@ -2022,13 +2033,23 @@ function setMode(m){
   MODE=m;
   haptic(15);
   try{localStorage.setItem('convertitore-mode',m);}catch(e){}
-  if(m==='units') initUnits();
   ['units','cur','scale','graph','static'].forEach(k=>{document.querySelector('#mode-'+k).hidden=(k!==m);});
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
-  if(m==='cur'){curOpened=true;renderCurSelects();renderCur();refreshRates(false);}
-  if(m==='scale'){scFill();renderScale();}
-  if(m==='units') setUnitsTool(UNITS_TOOL);
-  const activeTab=document.querySelector('#tabs button[data-mode="'+m+'"]'); if(activeTab){const tabsEl=document.querySelector('#tabs'); if(tabsEl.scrollTo)tabsEl.scrollTo({left:Math.max(0,activeTab.offsetLeft-(tabsEl.clientWidth-activeTab.clientWidth)/2),behavior:'smooth'});}
+  const activeTab=document.querySelector('#tabs button[data-mode="'+m+'"]');
+  if(activeTab){const tabsEl=document.querySelector('#tabs');
+    if(tabsEl.scrollTo&&(activeTab.offsetLeft<tabsEl.scrollLeft||activeTab.offsetLeft+activeTab.clientWidth>tabsEl.scrollLeft+tabsEl.clientWidth))
+      tabsEl.scrollTo({left:Math.max(0,activeTab.offsetLeft-(tabsEl.clientWidth-activeTab.clientWidth)/2)});}
+  /* Il disegno pesante della sezione parte al frame dopo: la sezione
+     appare subito e l'animazione di ingresso non perde frame. */
+  requestAnimationFrame(()=>{ if(MODE!==m) return;
+    if(m==='units'){initUnits();setUnitsTool(UNITS_TOOL);}
+    if(m==='cur'){curOpened=true;renderCurSelects();renderCur();
+      /* Refresh tassi a browser libero: non deve ridisegnare la sezione
+         mentre l'animazione di ingresso è in corso. */
+      if(window.requestIdleCallback)requestIdleCallback(()=>{if(MODE==='cur')refreshRates(false);},{timeout:1500});
+      else refreshRates(false);}
+    if(m==='scale'){scFill();renderScale();}
+  });
   if(m==='graph') loadGraph().then(()=>{if(typeof drawGraph==='function')requestAnimationFrame(()=>drawGraph(true));}).catch(()=>{});
   if(m==='static') loadStatic().then(()=>{if(typeof calculateStatic==='function')requestAnimationFrame(()=>calculateStatic());}).catch(()=>{});
 }
@@ -2153,11 +2174,12 @@ $('#sc1n').addEventListener('input',e=>{SCS.n1=e.target.value;renderScale();});
 $('#sc2n').addEventListener('input',e=>{SCS.n2=e.target.value;renderScale();});
 
 function pulseSelection(el){
-  if(!el||!el.isConnected)return;
-  el.classList.remove('selection-pop');
-  void el.offsetWidth;
-  el.classList.add('selection-pop');
-  el.addEventListener('animationend',()=>el.classList.remove('selection-pop'),{once:true});
+  if(!el||!el.isConnected||typeof el.animate!=='function')return;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  el.getAnimations().filter(a=>a.id==='sel-pop').forEach(a=>a.cancel());
+  const a=el.animate([{transform:'scale(.985)'},{transform:'scale(1.015)',offset:.45},{transform:'scale(1)'}],
+    {duration:220,easing:'cubic-bezier(.3,.9,.3,1)'});
+  a.id='sel-pop';
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[aria-pressed],button[aria-current]');
@@ -2380,3 +2402,12 @@ setMode(MODE);
 initSpotlight();
 document.addEventListener('visibilitychange',()=>{if(curOpened&&document.visibilityState==='visible')refreshRates(false);});
 setInterval(()=>{if(curOpened&&document.visibilityState==='visible')refreshRates(false);},1800000);
+/* Pre-disegno Valute a browser libero (v2.3.1): la prima apertura della
+   sezione non deve costruire ~160 righe e 320 opzioni durante
+   l'animazione. Avviene solo in idle, dopo il primo paint, senza
+   fetch dei tassi e senza toccare le misure dell'utente. */
+if(window.requestIdleCallback&&MODE!=='cur'){
+  requestIdleCallback(()=>{ if(MODE==='cur'||curOpened) return;
+    try{renderCurSelects();renderCur();}catch(e){}
+  },{timeout:3000});
+}

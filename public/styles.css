@@ -1933,3 +1933,59 @@ body{
 }
 
 @media(max-width:760px){#tabs{border-radius:28px}}
+
+/* ============================================================
+   v2.3.1 — Animazioni fluide e veloci (stile iOS)
+   Durate brevi (160-280ms), easing Apple morbido senza
+   rimbalzi eccessivi, solo transform/opacity dove possibile,
+   niente box-shadow animata, blur Liquid Glass più leggero
+   e fondo non più fixed (causa classica di scatti in scroll
+   su mobile). Effetto vetro a riposo invariato.
+   ============================================================ */
+@media(prefers-reduced-motion:no-preference){
+  :root{--motion-soft:cubic-bezier(.25,.8,.3,1);--motion-spring:cubic-bezier(.3,1.15,.4,1)}
+  .tabs button,#cats button,.seg button,.lang button,.cchips button,.rows button,select,
+  .pill,.currency-shortcuts button,#ccopy,#cswap,#swap,.themebtn{
+    transition:transform .16s var(--motion-soft),background-color .18s var(--motion-soft),color .18s var(--motion-soft)
+  }
+  .tabs button:active,#cats button:active,.seg button:active,.lang button:active,.cchips button:active,.rows button:active,
+  .pill:active,.currency-shortcuts button:active,#ccopy:active,#cswap:active,#swap:active,.themebtn:active{transform:scale(.97)}
+  @media(hover:hover){
+    .tabs button:hover,#cats button:hover,.seg button:hover,.pill:hover,.currency-shortcuts button:hover,#ccopy:hover,.themebtn:hover{transform:translateY(-1px)}
+    .rows button:hover{transform:translateX(2px)}
+  }
+  .explain,.currency-history article,.scale-result-card{transition:border-color .2s var(--motion-soft),background-color .2s var(--motion-soft)}
+  .topic-art.art-in{animation:scene-enter .3s cubic-bezier(.25,.8,.3,1) both}
+  @keyframes scene-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes mode-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .mode:not([hidden]){animation:mode-in .18s cubic-bezier(.25,.8,.3,1)}
+  #swap svg,#cswap svg{transition:transform .28s cubic-bezier(.3,.9,.3,1);will-change:auto}
+  .bar i{transition:transform .22s var(--motion-soft)}
+  .stat-progress-bar{transition:transform .22s var(--motion-soft),background-color .22s var(--motion-soft)}
+}
+button{transition:background-color .16s ease,color .16s ease,transform .12s ease}
+body{background-attachment:scroll}
+#tabs{-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+.hdr-btn,.themebtn,.lang,.seg,.stat-case-tabs,.search input,.flt{
+  -webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}
+#swap,#cswap{-webkit-backdrop-filter:none;backdrop-filter:none}
+#hits,#spotlight-dialog{-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+#spotlight-backdrop{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#toast{-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6)}
+@media(prefers-reduced-motion:reduce){
+  .mode:not([hidden]),.topic-art.art-in{animation:none!important}
+  #swap svg,#cswap svg{transition:none!important}
+}
+/* v2.3.1 (segue): ingresso sezione solo opacity — trasformare
+   l'intera sezione con vetro e ombre costava frame su mobile. */
+@media(prefers-reduced-motion:no-preference){
+  @keyframes mode-in{from{opacity:0}to{opacity:1}}
+  .mode:not([hidden]){animation:mode-in .16s ease-out}
+}
+@media(max-width:760px){
+  #tabs{-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
+  .hdr-btn,.themebtn,.lang,.seg,.stat-case-tabs,.search input,.flt{
+    -webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
+}
+/* Righe fuori schermo non disegnate finché non servono */
+#clist button,#list button{content-visibility:auto;contain-intrinsic-size:auto 56px}
