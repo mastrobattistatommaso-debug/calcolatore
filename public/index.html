@@ -55,9 +55,14 @@ var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',
     </div>
   </header>
 
-  <div class="tabs" id="tabs" role="group" aria-label="Sezioni"><button type="button" data-mode="units" aria-pressed="true">Unità</button><button type="button" data-mode="cur" aria-pressed="false">Valute</button><button type="button" data-mode="scale" aria-pressed="false">Scale di disegno</button><button type="button" data-mode="geo" aria-pressed="false">Geometria</button><button type="button" data-mode="graph" aria-pressed="false">Studio di funzione</button><button type="button" data-mode="static" aria-pressed="false" id="tabs-static">Calcoli statici</button></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Sezioni"><button type="button" data-mode="units" aria-pressed="true">Unità</button><button type="button" data-mode="cur" aria-pressed="false">Valute</button><button type="button" data-mode="scale" aria-pressed="false">Scale di disegno</button><button type="button" data-mode="graph" aria-pressed="false">Studio di funzione</button><button type="button" data-mode="static" aria-pressed="false" id="tabs-static">Calcoli statici</button></div>
 
   <div id="mode-units" class="mode">
+  <div class="seg" id="units-seg" role="group" aria-label="Unità di misura">
+    <button type="button" data-utool="convert" aria-pressed="true"><strong>Converti unità</strong><small>Da un'unità all'altra</small></button>
+    <button type="button" data-utool="geo" aria-pressed="false"><strong>Geometria e pendenze</strong><small>Aree, volumi, Pitagora, rampe</small></button>
+  </div>
+  <div id="units-convert">
   <div class="search">
     <label class="sr" for="q">Cerca un'unità</label>
     <input id="q" type="search" placeholder="Cerca un'unità: miglio, psi, CV, byte…" autocomplete="off">
@@ -116,6 +121,30 @@ var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',
     <div id="uhist-list"></div>
     <button id="uhist-clear" type="button" class="pill">Cancella cronologia</button>
   </section>
+  </div>
+  </div>
+<div id="units-geo" hidden>
+    <section class="explain geo-intro"><h2 id="geo-title">Geometria e pendenze</h2><p id="geo-intro" class="note"></p></section>
+    <div class="seg" id="geo-seg" role="group" aria-label="Geometria e pendenze">
+      <button type="button" data-tool="shapes"><strong></strong><small></small></button>
+      <button type="button" data-tool="pyth"><strong></strong><small></small></button>
+      <button type="button" data-tool="slope"><strong></strong><small></small></button>
+      <button type="button" data-tool="solids"><strong></strong><small></small></button>
+    </div>
+    <div class="geo-columns">
+      <section class="conv geo-card" aria-label="Geometria">
+        <div id="geo-chips" class="geo-chips" role="group" aria-label="Figura"></div>
+        <div class="field geo-field"><label for="geo-unit" id="geo-unit-label">Unità delle misure</label><select id="geo-unit"></select></div>
+        <div id="geo-fields"></div>
+        <p id="geo-error" class="geo-error" role="alert" hidden></p>
+        <div id="geo-results" class="geo-results" aria-live="polite"></div>
+        <div class="meta"><button id="geo-copy" type="button">Copia risultato</button><span id="geo-copy-status" role="status"></span></div>
+      </section>
+      <div class="geo-side">
+        <section class="explain geo-art-card"><div id="geo-art"></div><p id="geo-formula" class="geo-formula"></p></section>
+        <section class="explain"><p id="geo-note" class="note" style="margin:0"></p></section>
+      </div>
+    </div>
   </div>
   </div>
 
@@ -202,29 +231,6 @@ var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',
     </div>
   </div>
 
-  <div id="mode-geo" class="mode" hidden>
-    <section class="explain geo-intro"><h2 id="geo-title">Geometria e pendenze</h2><p id="geo-intro" class="note"></p></section>
-    <div class="seg" id="geo-seg" role="group" aria-label="Geometria e pendenze">
-      <button type="button" data-tool="shapes"><strong></strong><small></small></button>
-      <button type="button" data-tool="pyth"><strong></strong><small></small></button>
-      <button type="button" data-tool="slope"><strong></strong><small></small></button>
-      <button type="button" data-tool="solids"><strong></strong><small></small></button>
-    </div>
-    <div class="geo-columns">
-      <section class="conv geo-card" aria-label="Geometria">
-        <div id="geo-chips" class="geo-chips" role="group" aria-label="Figura"></div>
-        <div class="field geo-field"><label for="geo-unit" id="geo-unit-label">Unità delle misure</label><select id="geo-unit"></select></div>
-        <div id="geo-fields"></div>
-        <p id="geo-error" class="geo-error" role="alert" hidden></p>
-        <div id="geo-results" class="geo-results" aria-live="polite"></div>
-        <div class="meta"><button id="geo-copy" type="button">Copia risultato</button><span id="geo-copy-status" role="status"></span></div>
-      </section>
-      <div class="geo-side">
-        <section class="explain geo-art-card"><div id="geo-art"></div><p id="geo-formula" class="geo-formula"></p></section>
-        <section class="explain"><p id="geo-note" class="note" style="margin:0"></p></section>
-      </div>
-    </div>
-  </div>
 
   <div id="mode-static" class="mode" hidden>
     <header class="stat-intro"><h2 id="st-title"></h2><p id="st-intro"></p></header>

@@ -525,8 +525,6 @@ document.querySelector('#uhist-list')?.addEventListener('click',e=>{const b=e.ta
 document.querySelector('#uhist-clear')?.addEventListener('click',()=>{unitHistory=[];saveUnitHistory();unitHistRendered='';renderUnitHistory();});
 document.querySelector('#fav-unit')?.addEventListener('click',toggleUnitFavorite);
 document.querySelector('#scopy')?.addEventListener('click',()=>copyText(document.querySelector('#sres')?.dataset.plain||'',document.querySelector('#scs')));
-renderUnitHistory();
-
 let unitsInitialized=false, unitExtrasTimer=0, unitExtrasIdle=0;
 function scheduleUnitExtras(){
   if(unitExtrasTimer) clearTimeout(unitExtrasTimer);
@@ -542,7 +540,7 @@ function scheduleUnitExtras(){
   });
 }
 function initUnits(){
-  if(!unitsInitialized){renderCats();renderSelects();update();unitsInitialized=true;}
+  if(!unitsInitialized){renderCats();renderSelects();update();renderUnitHistory();unitsInitialized=true;}
   scheduleUnitExtras();
 }
 function setCat(i,fi,ti){
@@ -939,15 +937,6 @@ const FV=(id,sym,it,en,src,u,val,x)=>Object.assign({id:id,sym:sym,it:it,en:en,sr
 const FM=(id,eq,nm,unk,vars,mono,x)=>Object.assign({id:id,eq:eq,nm:nm,unk:unk,vars:vars,mono:mono},x||{});
 const PI=Math.PI;
 const CALC_F={
-'Lunghezza':[
- FM('pit','c² = a² + b²',LN('Teorema di Pitagora','Pythagorean theorem'),'c',[FV('c','c','ipotenusa','hypotenuse','Lunghezza','m',null),FV('a','a','cateto','leg','Lunghezza','m','3'),FV('b','b','cateto','leg','Lunghezza','m','4')],null,{man:{solve:{c:x=>Math.sqrt(x.a*x.a+x.b*x.b),a:x=>Math.sqrt(x.c*x.c-x.b*x.b),b:x=>Math.sqrt(x.c*x.c-x.a*x.a)},expr:{c:L=>`√(${L('a')}² + ${L('b')}²)`,a:L=>`√(${L('c')}² − ${L('b')}²)`,b:L=>`√(${L('c')}² − ${L('a')}²)`}}}),
- FM('circ','C = 2π × r',LN('Circonferenza','Circumference'),'C',[FV('C','C','circonferenza','circumference','Lunghezza','cm',null),FV('r','r','raggio','radius','Lunghezza','cm','5')],{z:'C',k:2*PI,kt:'2π',e:{r:1}})],
-'Area':[
- FM('rect','A = b × h',LN('Area del rettangolo','Area of a rectangle'),'A',[FV('A','A','area','area','Area','m2',null),FV('b','b','base','base','Lunghezza','m','5'),FV('h','h','altezza','height','Lunghezza','m','4')],{z:'A',k:1,e:{b:1,h:1}}),
- FM('cerc','A = π × r²',LN('Area del cerchio','Area of a circle'),'A',[FV('A','A','area','area','Area','cm2',null),FV('r','r','raggio','radius','Lunghezza','cm','10')],{z:'A',k:PI,kt:'π',e:{r:2}})],
-'Volume':[
- FM('prism','V = A × h',LN('Volume di un prisma (area di base × altezza)','Volume of a prism (base area × height)'),'V',[FV('V','V','volume','volume','Volume','m3',null),FV('A','A','area di base','base area','Area','m2','20'),FV('h','h','altezza','height','Lunghezza','m','3')],{z:'V',k:1,e:{A:1,h:1}}),
- FM('cil','V = π × r² × h',LN('Volume del cilindro','Volume of a cylinder'),'V',[FV('V','V','volume','volume','Volume','ml',null),FV('r','r','raggio','radius','Lunghezza','cm','5'),FV('h','h','altezza','height','Lunghezza','cm','20')],{z:'V',k:PI,kt:'π',e:{r:2,h:1}})],
 'Massa':[
  FM('mrv','m = ρ × V',LN('Massa da densità e volume','Mass from density and volume'),'m',[FV('m','m','massa','mass','Massa','kg',null),FV('rho','ρ','densità','density','Densità','kgm3','1000'),FV('V','V','volume','volume','Volume','l','2')],{z:'m',k:1,e:{rho:1,V:1}}),
  FM('pes','W = m × g',LN('Forza peso','Weight (force of gravity)'),'W',[FV('W','W','peso (forza)','weight (force)','Forza','n',null),FV('m','m','massa','mass','Massa','kg','70')],{z:'W',k:G0,kt:'g',e:{m:1}},{g:true})],
@@ -980,8 +969,7 @@ const CALC_F={
  FM('ctf','τ = F × r',LN('Momento di una forza (coppia)','Moment of a force (torque)'),'tau',[FV('tau','τ','coppia','torque','Coppia','nm',null),FV('F','F','forza','force','Forza','n','100'),FV('r','r','braccio (distanza dall\'asse)','lever arm (distance from the axis)','Lunghezza','cm','30')],{z:'tau',k:1,e:{F:1,r:1}}),
  FM('ptn','P = τ × 2π × n',LN('Potenza di un motore da coppia e giri','Engine power from torque and revolutions'),'P',[FV('P','P','potenza','power','Potenza','kw',null),FV('tau','τ','coppia','torque','Coppia','nm','200'),FV('n','n','velocità di rotazione','rotation speed','Frequenza','rpm','3000')],{z:'P',k:2*PI,kt:'2π',e:{tau:1,n:1}})],
 'Angolo':[
- FM('srt','s = r × θ',LN('Lunghezza di un arco','Length of an arc'),'s',[FV('s','s','lunghezza dell\'arco','arc length','Lunghezza','cm',null),FV('r','r','raggio','radius','Lunghezza','cm','10'),FV('th','θ','angolo','angle','Angolo','deg','45',{m:PI/180,fu:'rad'})],{z:'s',k:1,e:{r:1,th:1}},{nt:LN('Nella formula l\'angolo va in radianti: l\'app converte i gradi per te.','In the formula the angle must be in radians: the app converts degrees for you.')}),
- FM('ath','θ = arctan(h ÷ d)',LN('Angolo di una pendenza','Angle of a slope'),'th',[FV('th','θ','angolo','angle','Angolo','deg',null,{m:PI/180,fu:'rad'}),FV('h','h','dislivello (altezza)','rise (height)','Lunghezza','m','3'),FV('d','d','distanza orizzontale','horizontal distance','Lunghezza','m','4')],null,{man:{solve:{th:x=>Math.atan(x.h/x.d),h:x=>x.d*Math.tan(x.th),d:x=>x.h/Math.tan(x.th)},expr:{th:L=>`arctan(${L('h')} ÷ ${L('d')})`,h:L=>`${L('d')} × tan(${L('th')})`,d:L=>`${L('h')} ÷ tan(${L('th')})`}}})],
+ FM('srt','s = r × θ',LN('Lunghezza di un arco','Length of an arc'),'s',[FV('s','s','lunghezza dell\'arco','arc length','Lunghezza','cm',null),FV('r','r','raggio','radius','Lunghezza','cm','10'),FV('th','θ','angolo','angle','Angolo','deg','45',{m:PI/180,fu:'rad'})],{z:'s',k:1,e:{r:1,th:1}},{nt:LN('Nella formula l\'angolo va in radianti: l\'app converte i gradi per te.','In the formula the angle must be in radians: the app converts degrees for you.')})],
 'Dati':[
  FM('tdr','t = D ÷ R',LN('Tempo di download o trasferimento','Download or transfer time'),'t',[FV('t','t','tempo','time','Tempo','s',null),FV('D','D','dimensione dei dati','data size','Dati','gb','2'),FV('R','R','velocità di trasferimento','transfer rate','@bw','mbit','100',{fu:'B/s'})],{z:'t',k:1,e:{D:1,R:-1}},{nt:LN('Attenzione: la velocità di rete si indica in bit al secondo, i file in byte (1 byte = 8 bit).','Careful: network speed is given in bits per second, files in bytes (1 byte = 8 bits).')})],
 'Frequenza':[
@@ -1035,12 +1023,6 @@ const waveF=(pid,fid,vid)=>FG(`${PTH(wavy(84,30,44,16,10),'wave')}${GH(pid,DIM(9
 const blkF=()=>FG(`${GRD(112)}${GH('V',RCT(96,52,100,60,6,'soft'))}${GH('rho',PTH('M112 68H180M112 96H180','dots'))}${PL('V',146,38)}${PL('rho',146,82)}${RCT(222,84,78,36,7)}${GH('m',PTH('M230 114H292','bar'))}${PL('m',261,100)}`);
 const capF=(qid,mode)=>FG(`${GH('C',PTH('M116 46H204M116 104H204','plate'))}${PTH('M116 46H72V66M72 78V104H116','line')}${GH('V',`<path class='vec' d='M60 66H84'/><path class='vec' style='stroke-width:6' d='M66 78H78'/>`)}<text class='cap' x='136' y='40'>+</text><text class='cap' x='160' y='40'>+</text><text class='cap' x='184' y='40'>+</text><text class='cap' x='136' y='124'>−</text><text class='cap' x='160' y='124'>−</text><text class='cap' x='184' y='124'>−</text>${PL('C',160,75)}${PL('V',72,134)}${mode==='E'?GH('E',boltF(238,58)):GH('Q',PTH('M224 64V88','bar'))}${PL(qid,274,76)}`);
 const FIG={
-pit:FG(`<path class='area' d='M78 118H238L78 34Z'/>${GH('a',PTH('M78 118V34','side'))}${GH('b',PTH('M78 118H238','side'))}${GH('c',PTH('M238 118L78 34','side'))}${PTH('M78 104H92V118','guide')}${PL('a',44,76)}${PL('b',158,136)}${PL('c',196,62)}`),
-circ:FG(`${GH('C',CIR(160,78,42,'ring'))}${GH('r',PTH('M160 78H202','side')+CIR(160,78,3,'dot'))}${PL('C',160,20)}${PL('r',210,78,'s')}`),
-rect:FG(`${GH('A',RCT(92,36,136,72,6,'soft'))}${GH('b',DIM(92,122,228,122))}${GH('h',DIM(76,36,76,108))}${PL('A',160,72)}${PL('b',160,138)}${PL('h',44,72)}`),
-cerc:FG(`${GH('A',CIR(160,70,44,'soft'))}${GH('r',PTH('M160 70H204','side')+CIR(160,70,3,'dot'))}${PL('A',160,104)}${PL('r',212,70,'s')}`),
-prism:FG(`${GH('A',PTH('M96 62L124 42H212L184 62Z','soft'))}${GH('V',PTH('M96 62H184V118H96Z','obj')+PTH('M184 62L212 42V98L184 118Z','obj'))}${GH('h',DIM(80,62,80,118))}${PL('A',154,52)}${PL('V',140,92)}${PL('h',48,90)}`),
-cil:FG(`${GH('V',PTH('M112 46V112A48 12 0 0 0 208 112V46','obj')+`<ellipse class='soft' cx='160' cy='46' rx='48' ry='12'/>`)}${GH('r',PTH('M160 46H208','side')+CIR(160,46,3,'dot'))}${GH('h',DIM(228,46,228,112))}${PL('r',184,22)}${PL('h',274,80)}${PL('V',160,90)}`),
 mrv:blkF(),
 rmv:blkF(),
 pes:FG(`${PTH('M108 16H212','ceil')}${PTH('M160 16V46','line')}${GH('m',RCT(130,46,60,40,6))}${GH('W',VEC(160,92,160,138))}${PL('m',160,66)}${PL('W',212,114)}`),
@@ -1070,7 +1052,6 @@ rvi:FG(circF(false,'V','R','I')+PL('V',108,86)+PL('R',206,86)+PL('I',156,50)),
 ctf:FG(`${RCT(86,69,166,12,6)}${CIR(82,75,16)}<path class='bolt' d='M90 75L86 82H78L74 75L78 68H86Z'/>${GH('F',VEC(236,28,236,66))}${GH('r',DIM(82,104,236,104))}${GH('tau',PTH('M60 52A26 26 0 0 1 104 52','vec')+`<path class='head' d='M106 54L98 48L98 58Z'/>`)}${PL('tau',82,30)}${PL('F',282,44)}${PL('r',160,122)}`),
 ptn:FG(`${CIR(92,80,32,'cog')}${CIR(92,80,22)}${CIR(92,80,5,'dot')}${RCT(124,74,112,12,3)}${GH('n',PTH('M54 40A52 52 0 0 1 130 40','vec')+`<path class='head' d='M132 44L123 37L122 48Z'/>`)}${GH('tau',VEC(150,60,214,60))}${GH('P',VEC(246,80,300,80))}${PL('n',92,16)}${PL('tau',182,44)}${PL('P',272,102)}`),
 srt:FG(`<path class='area' d='M80 112H180A100 100 0 0 0 150.7 41.3Z'/>${PTH('M80 112H180M80 112L150.7 41.3','line')}${GH('s',PTH('M180 112A100 100 0 0 0 150.7 41.3','side'))}${GH('th',PTH('M112 112A32 32 0 0 0 103 89','side'))}${GH('r',DIM(80,124,180,124))}${PL('th',138,100)}${PL('s',214,70)}${PL('r',130,138)}`),
-ath:FG(`<path class='area' d='M40 112H236V48Z'/>${PTH('M40 112L236 48','line')}${GH('th',PTH('M92 112A52 52 0 0 0 88 96','side'))}${GH('d',DIM(40,124,236,124))}${GH('h',DIM(252,112,252,48))}${PL('th',112,100)}${PL('d',138,138)}${PL('h',290,80)}`),
 tdr:FG(`${GH('D',fileF(30,36))}${GH('R',RCT(96,62,108,22,11)+VEC(110,73,192,73))}${GH('t',clkF(256,72,26))}${PL('D',52,112)}${PL('R',150,112)}${PL('t',256,112)}`),
 dcv:FG(`${GRD(108)}${carF(110,76)}${GH('V',RCT(34,24,32,38,5)+PTH('M66 32L76 26V44','thin'))}${GH('c',VEC(190,90,252,90))}${GH('d',DIM(54,122,284,122))}${PL('V',52,80)}${PL('c',222,74)}${PL('d',170,138)}`),
 fab:FG(`${GH('rho',PTH('M92 62H228V116H92Z','liquid'))}${PTH('M90 36V116H230V36','tank')}${PTH('M90 62H230','guide')}${GH('V',RCT(138,84,44,28,4))}${GH('F',VEC(160,80,160,26))}${PL('V',160,98)}${PL('F',206,44)}${PL('rho',160,136)}`),
@@ -1084,12 +1065,6 @@ eid:FG(`${GH('I',bulbF(56,52))}${PTH('M236 16V132','wall')}<path class='beam' d=
 efa:FG(`${GH('Phi',bulbF(56,52))}${PTH('M222 16V132','wall')}<path class='beam' d='M74 46L222 24V70Z'/>${GH('A',PTH('M222 26V68','side')+DIM(240,26,240,68))}${GH('E',boltF(204,106))}${PL('Phi',56,92)}${PL('A',282,48)}${PL('E',262,122)}`)
 };
 const FW={
-pit:LN('In un triangolo rettangolo il quadrato dell\'ipotenusa (il lato più lungo) è uguale alla somma dei quadrati dei due cateti.','In a right triangle the square of the hypotenuse (the longest side) equals the sum of the squares of the two legs.'),
-circ:LN('La circonferenza è il giro intero del cerchio: vale 2π volte il raggio.','The circumference is the full way around a circle: it equals 2π times the radius.'),
-rect:LN('L\'area del rettangolo è la superficie che occupa: base per altezza.','The area of a rectangle is the surface it covers: base times height.'),
-cerc:LN('L\'area del cerchio è π volte il raggio moltiplicato per se stesso.','The area of a circle is π times the radius multiplied by itself.'),
-prism:LN('Il volume di un prisma è lo spazio che occupa: area di base per altezza.','The volume of a prism is the space it takes up: base area times height.'),
-cil:LN('Il volume del cilindro è l\'area del cerchio di base (π × r²) per l\'altezza.','The volume of a cylinder is the area of the circular base (π × r²) times the height.'),
 mrv:LN('La massa è quanta materia c\'è: densità per volume.','Mass is how much matter there is: density times volume.'),
 pes:LN('Il peso è la forza con cui la gravità tira una massa verso il basso: massa per g.','Weight is the force with which gravity pulls a mass downward: mass times g.'),
 qmc:LN('Il calore che serve per scaldare (o raffreddare) un corpo dipende dalla sua massa, dal materiale (calore specifico) e da quanto cambia la temperatura.','The heat needed to warm up (or cool down) a body depends on its mass, on the material (specific heat) and on how much the temperature changes.'),
@@ -1112,7 +1087,6 @@ pet:LN('La potenza è quanta energia si usa ogni secondo: energia divisa tempo.'
 ctf:LN('La coppia è la forza che fa girare: forza per la distanza dall\'asse (il braccio).','Torque is the force that makes something turn: force times the distance from the axis (the lever arm).'),
 ptn:LN('La potenza di un motore che gira è la coppia per 2π per i giri al secondo.','The power of a turning engine is the torque times 2π times the revolutions per second.'),
 srt:LN('L\'arco è la parte di circonferenza compresa in un angolo: raggio per angolo (in radianti).','The arc is the part of the circumference inside an angle: radius times angle (in radians).'),
-ath:LN('L\'angolo di una pendenza si ricava dal rapporto tra dislivello e distanza orizzontale.','The angle of a slope comes from the ratio between rise and horizontal distance.'),
 tdr:LN('Il tempo di trasferimento è la dimensione dei dati divisa per la velocità della rete.','The transfer time is the data size divided by the network speed.'),
 vlf:LN('Un\'onda percorre una lunghezza d\'onda a ogni ciclo: velocità = lunghezza d\'onda per frequenza.','A wave travels one wavelength every cycle: speed = wavelength times frequency.'),
 fti:LN('La frequenza è quanti cicli ci sono in un secondo: uno diviso il periodo.','Frequency is how many cycles there are in one second: one divided by the period.'),
@@ -1728,7 +1702,7 @@ function applyLang2(){
   const set=(sel,t)=>{const e=document.querySelector(sel);if(e)e.textContent=t;};
   const attr=(sel,a,v)=>{const e=document.querySelector(sel);if(e)e.setAttribute(a,v);};
   attr('#tabs','aria-label',T2('tabsL')); set('#explt',T2('exSum')); applyTheme();
-  set('#tabs [data-mode=units]',T2('tabU')); set('#tabs [data-mode=cur]',T2('tabC')); set('#tabs [data-mode=scale]',T2('tabS')); set('#tabs [data-mode=geo]',gT('tab')); set('#tabs [data-mode=graph]',LANG==='en'?'Function study':'Studio di funzione'); set('#tabs [data-mode=static]',LANG==='en'?'Structural analysis':'Calcoli statici'); if(typeof staticTranslate==='function')staticTranslate();
+  set('#tabs [data-mode=units]',T2('tabU')); set('#tabs [data-mode=cur]',T2('tabC')); set('#tabs [data-mode=scale]',T2('tabS')); attr('#units-seg','aria-label',gT('segLabel')); set('#units-seg [data-utool=convert] strong',gT('segConvert')); set('#units-seg [data-utool=convert] small',gT('segConvertDesc')); set('#units-seg [data-utool=geo] strong',gT('segGeo')); set('#units-seg [data-utool=geo] small',gT('segGeoDesc')); set('#tabs [data-mode=graph]',LANG==='en'?'Function study':'Studio di funzione'); set('#tabs [data-mode=static]',LANG==='en'?'Structural analysis':'Calcoli statici'); if(typeof staticTranslate==='function')staticTranslate();
   set('#btn-share-label',LANG==='en'?'Share':'Condividi'); set('#btn-install-label',LANG==='en'?'Install':'Installa');
   attr('#btn-share','title',LANG==='en'?'Copy shareable link':'Copia link condivisibile'); attr('#btn-spotlight','title',LANG==='en'?'Quick search (Cmd+K)':'Ricerca rapida (Cmd+K)');
   attr('#sp-input','placeholder',LANG==='en'?'Search units, formulas, currencies, beam tools...':'Cerca unità, formule, valute, strumenti statici...');
@@ -1746,7 +1720,7 @@ function applyLang2(){
 
 /* --- Geometria e pendenze --- */
 const GT={
-it:{tab:'Geometria',title:'Geometria e pendenze',
+it:{tab:'Geometria',title:'Geometria e pendenze',segConvert:'Converti unità',segConvertDesc:"Da un'unità all'altra",segGeo:'Geometria e pendenze',segGeoDesc:'Aree, volumi, Pitagora, rampe',segLabel:'Unità di misura',
  intro:'Aree, perimetri, volumi, Pitagora e pendenze. Scrivi le misure: il risultato si aggiorna da solo.',
  tools:{shapes:'Figure piane',pyth:'Pitagora',slope:'Pendenze',solids:'Volumi'},
  toolDesc:{shapes:'Area e perimetro',pyth:'Trova il lato che manca',slope:'Rampe e tetti',solids:'Solidi comuni'},
@@ -1792,7 +1766,7 @@ it:{tab:'Geometria',title:'Geometria e pendenze',
  errSlope:'Scrivi una distanza orizzontale più grande di zero. Il dislivello può anche essere negativo, se scendi.',
  errDegrees:'Scrivi un angolo tra −90° e 90°, senza arrivare a 90°: a 90° la salita sarebbe verticale.',
  degToPct:'da gradi a percentuale',pctToDeg:'da percentuale a gradi'},
-en:{tab:'Geometry',title:'Geometry and slopes',
+en:{tab:'Geometry',title:'Geometry and slopes',segConvert:'Convert units',segConvertDesc:'From one unit to another',segGeo:'Geometry and slopes',segGeoDesc:'Areas, volumes, Pythagoras, ramps',segLabel:'Units of measure',
  intro:'Areas, perimeters, volumes, Pythagoras and slopes. Enter the measurements: the result updates by itself.',
  tools:{shapes:'Plane shapes',pyth:'Pythagoras',slope:'Slopes',solids:'Volumes'},
  toolDesc:{shapes:'Area and perimeter',pyth:'Find the missing side',slope:'Ramps and roofs',solids:'Common solids'},
@@ -1886,7 +1860,7 @@ function geoResultCard(label,value,sub){
 }
 let geoFieldsKey='';
 function renderGeo(){
- const host=$('#mode-geo'); if(!host) return;
+ const host=$('#units-geo'); if(!host) return;
  $('#geo-title').textContent=gT('title'); $('#geo-intro').textContent=gT('intro');
  document.querySelectorAll('#geo-seg button').forEach(b=>{
   b.querySelector('strong').textContent=gT('tools')[b.dataset.tool];
@@ -2004,7 +1978,7 @@ function computeGeo(){
  }
  art.innerHTML=geoSvg(artKind);
  formula.textContent=formulaTxt;
- note.textContent=noteTxt; note.closest('section').hidden=!noteTxt;
+ note.textContent=noteTxt; if(note.parentElement)note.parentElement.hidden=!noteTxt;
  err.hidden=!error; err.textContent=error;
  out.innerHTML=error?'':cards;
  const copyBtn=$('#geo-copy');
@@ -2033,17 +2007,28 @@ function initGeo(){
 }
 
 let curOpened=false;
+let UNITS_TOOL='convert';
+function setUnitsTool(t){
+  UNITS_TOOL=(t==='geo')?'geo':'convert';
+  try{localStorage.setItem('convertitore-units-tool',UNITS_TOOL);}catch(e){}
+  const conv=document.querySelector('#units-convert'),geo=document.querySelector('#units-geo');
+  if(conv)conv.hidden=UNITS_TOOL!=='convert';
+  if(geo)geo.hidden=UNITS_TOOL!=='geo';
+  document.querySelectorAll('#units-seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.utool===UNITS_TOOL)));
+  if(UNITS_TOOL==='geo') renderGeo();
+}
 function setMode(m){
+  if(m==='geo'){UNITS_TOOL='geo';m='units';}
   MODE=m;
   haptic(15);
   try{localStorage.setItem('convertitore-mode',m);}catch(e){}
   if(m==='units') initUnits();
-  ['units','cur','scale','geo','graph','static'].forEach(k=>{document.querySelector('#mode-'+k).hidden=(k!==m);});
+  ['units','cur','scale','graph','static'].forEach(k=>{document.querySelector('#mode-'+k).hidden=(k!==m);});
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
-  if(m==='cur'){curOpened=true;renderCur();refreshRates(false);}
-  if(m==='scale') renderScale();
-  if(m==='geo') renderGeo();
-  const activeTab=document.querySelector('#tabs button[data-mode="'+m+'"]'); if(activeTab){const tabsEl=document.querySelector('#tabs'); tabsEl.scrollTo({left:Math.max(0,activeTab.offsetLeft-(tabsEl.clientWidth-activeTab.clientWidth)/2),behavior:'smooth'});}
+  if(m==='cur'){curOpened=true;renderCurSelects();renderCur();refreshRates(false);}
+  if(m==='scale'){scFill();renderScale();}
+  if(m==='units') setUnitsTool(UNITS_TOOL);
+  const activeTab=document.querySelector('#tabs button[data-mode="'+m+'"]'); if(activeTab){const tabsEl=document.querySelector('#tabs'); if(tabsEl.scrollTo)tabsEl.scrollTo({left:Math.max(0,activeTab.offsetLeft-(tabsEl.clientWidth-activeTab.clientWidth)/2),behavior:'smooth'});}
   if(m==='graph') loadGraph().then(()=>{if(typeof drawGraph==='function')requestAnimationFrame(()=>drawGraph(true));}).catch(()=>{});
   if(m==='static') loadStatic().then(()=>{if(typeof calculateStatic==='function')requestAnimationFrame(()=>calculateStatic());}).catch(()=>{});
 }
@@ -2054,13 +2039,60 @@ function loadScript(src){return new Promise((resolve,reject)=>{const s=document.
 let graphLoading=null,staticLoading=null;
 function loadGraph(){if(typeof drawGraph==='function')return Promise.resolve();if(!graphLoading)graphLoading=loadScript('./graph.js').catch(e=>{graphLoading=null;throw e;});return graphLoading;}
 function loadStatic(){if(typeof calculateStatic==='function')return Promise.resolve();if(!staticLoading)staticLoading=loadScript('./lib/static-core.js').then(()=>loadScript('./static-analysis.js')).catch(e=>{staticLoading=null;throw e;});return staticLoading;}
+/* Esempi iniziali diversi per dispositivo: un seme casuale salvato solo
+   su questo dispositivo sceglie gli esempi di partenza (valore unità,
+   coppia valute, misura in scala, figura geometria). Vale solo se non
+   ci sono misure salvate: quelle dell'utente non vengono mai toccate.
+   I calcoli non cambiano: stesso input, stesso risultato, per tutti. */
+function deviceSeed(){
+  try{
+    let s=localStorage.getItem('convertitore-seed');
+    if(!s){s=String(Math.floor(Math.random()*1e9));localStorage.setItem('convertitore-seed',s);}
+    return parseInt(s,10)||0;
+  }catch(e){return 0;}
+}
+function seedPick(seed,salt,n){
+  let h=seed^salt; h=Math.imul(h^(h>>>15),2246822519); h^=h>>>13;
+  return Math.abs(h)%n;
+}
+function applySeedExamples(){
+  const seed=deviceSeed(); if(!seed) return;
+  const has=k=>{try{return localStorage.getItem(k)!==null;}catch(e){return true;}};
+  if(!has('convertitore-unita')){
+    const ex=[['Lunghezza','5'],['Massa','70'],['Temperatura','25'],['Velocità','90'],['Lunghezza','42'],['Energia','2'],['Pressione','101'],['Dati','500']];
+    const [cat,v]=ex[seedPick(seed,11,ex.length)];
+    const ci=CATS.findIndex(c=>c.name===cat);
+    if(ci>=0){S.ci=ci;S.fi=CATS[ci].def[0];S.ti=CATS[ci].def[1];S.v=v;}
+  }
+  if(!has('convertitore-cur')){
+    const pairs=[['EUR','USD','100'],['EUR','GBP','50'],['EUR','CHF','200'],['USD','EUR','75'],['EUR','JPY','150'],['GBP','EUR','80']];
+    const [f,t,amt]=pairs[seedPick(seed,23,pairs.length)];
+    C={a:amt,f:f,t:t};
+  }
+  if(!has('convertitore-scale')){
+    const ex=[['r:50','3.2'],['r:100','4.5'],['r:20','6'],['r:200','2.8'],['r:50','7.4'],['r:100','1.9']];
+    const [s1,v]=ex[seedPick(seed,37,ex.length)];
+    SCS.s1=s1;SCS.v=v;
+  }
+  if(!has('convertitore-geo')){
+    const shapes=['rectangle','circle','triangle','square','trapezoid','parallelogram'];
+    GEO.shape=shapes[seedPick(seed,53,shapes.length)];
+    const dims=[['5','3'],['8','4'],['6','2.5'],['12','7'],['4','4'],['9','3.5']];
+    const [w,h]=dims[seedPick(seed,71,dims.length)];
+    GEO.vals={rectangle_width:w,rectangle_height:h,square_side:w,triangle_base:w,triangle_height:h,circle_radius:h,trapezoid_baseMajor:w,trapezoid_baseMinor:h,trapezoid_height:h,parallelogram_base:w,parallelogram_height:h};
+    const slopes=[['1','10'],['2','10'],['1.5','12'],['3','20'],['0.8','8']];
+    const [rise,run]=slopes[seedPick(seed,97,slopes.length)];
+    GEO.slope.rise=rise;GEO.slope.run=run;
+  }
+}
 function loadExtras(){
   try{const r=JSON.parse(localStorage.getItem('convertitore-rates')||'null');if(r&&r.rates&&r.ts>RATES_SNAP.ts&&r.rates.EUR&&r.rates.USD){RATES=r;RSRC='saved';}}catch(e){}
   try{const c=JSON.parse(localStorage.getItem('convertitore-cur')||'null');if(c&&typeof c.a==='string'&&RATES.rates[c.f]&&RATES.rates[c.t])C=c;}catch(e){}
   try{const pairs=JSON.parse(localStorage.getItem('convertitore-cur-pairs')||'null');if(pairs){CUR_PAIRS.favorites=Array.isArray(pairs.favorites)?pairs.favorites.filter(k=>/^[A-Z]{3,4}:[A-Z]{3,4}$/.test(k)).slice(0,12):[];CUR_PAIRS.recent=Array.isArray(pairs.recent)?pairs.recent.filter(k=>/^[A-Z]{3,4}:[A-Z]{3,4}$/.test(k)).slice(0,5):[];}}catch(e){}
   try{const sc=JSON.parse(localStorage.getItem('convertitore-scale')||'null');if(sc&&sc.m&&sc.v!==undefined&&sc.su&&sc.ru)SCS=Object.assign(SCS,sc);}catch(e){}
   try{const g=JSON.parse(localStorage.getItem('convertitore-geo')||'null');if(g&&typeof g==='object'){if(['shapes','pyth','slope','solids'].includes(g.tool))GEO.tool=g.tool;if(GEO_SHAPE_FIELDS[g.shape])GEO.shape=g.shape;if(GEO_SOLID_FIELDS[g.solid])GEO.solid=g.solid;if(['mm','cm','m'].includes(g.unit))GEO.unit=g.unit;if(g.vals&&typeof g.vals==='object')GEO.vals=g.vals;if(g.pyth)GEO.pyth=Object.assign(GEO.pyth,g.pyth);if(['rise','percent','convert'].includes(g.slopeMode))GEO.slopeMode=g.slopeMode;if(g.slope)GEO.slope=Object.assign(GEO.slope,g.slope);}}catch(e){}
-  try{const mo=localStorage.getItem('convertitore-mode');if(mo==='units'||mo==='cur'||mo==='scale'||mo==='geo'||mo==='graph'||mo==='static')MODE=mo;}catch(e){}
+  try{const ut=localStorage.getItem('convertitore-units-tool');if(ut==='geo'||ut==='convert')UNITS_TOOL=ut;}catch(e){}
+  try{const mo=localStorage.getItem('convertitore-mode');if(mo==='geo'){MODE='units';UNITS_TOOL='geo';}else if(mo==='units'||mo==='cur'||mo==='scale'||mo==='graph'||mo==='static')MODE=mo;}catch(e){}
 }
 const SUN_I=`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/></svg>`;
 const MOON_I=`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/></svg>`;
@@ -2076,6 +2108,7 @@ document.querySelector('#theme').addEventListener('click',()=>{themeManual=true;
 try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(themeManual)return;const n=e.matches?'dark':'light';document.documentElement.setAttribute('data-theme',n);document.documentElement.style.colorScheme=n;applyTheme();});}catch(e){}
 (function(){const ex=document.querySelector('#expl');try{if(localStorage.getItem('convertitore-expl')==='0')ex.open=false;}catch(e){}ex.addEventListener('toggle',()=>{try{localStorage.setItem('convertitore-expl',ex.open?'1':'0');}catch(e){}});})();
 document.querySelector('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b)setMode(b.dataset.mode);});
+document.querySelector('#units-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-utool]');if(b){haptic(15);setUnitsTool(b.dataset.utool);}});
 $('#ca').addEventListener('input',e=>{C.a=e.target.value;renderCur();});
 $('#cf').addEventListener('change',e=>{C.f=e.target.value;savePairHistory();renderCur();});
 $('#ct').addEventListener('change',e=>{C.t=e.target.value;savePairHistory();renderCur();});
@@ -2151,7 +2184,9 @@ function setLang(l){
   try{localStorage.setItem('convertitore-lang',l);}catch(e){}
   applyLang(); applyLang2(); if(typeof graphTranslate==='function')graphTranslate(); if(typeof renderUnitHistory==='function'){unitHistRendered='';renderUnitHistory();}
   if(unitsInitialized){renderCats();renderSelects();update();if(MODE==='units')scheduleUnitExtras();}
-  renderCurSelects(); scFill(); renderCur(); renderScale(); geoFieldsKey=''; renderGeo();
+  if(MODE==='cur'){renderCurSelects();renderCur();}
+  if(MODE==='scale'){scFill();renderScale();}
+  if(MODE==='units'&&UNITS_TOOL==='geo'){geoFieldsKey='';renderGeo();}
 }
 document.querySelector('.lang').addEventListener('click',e=>{
   const b=e.target.closest('button[data-l]');
@@ -2185,7 +2220,9 @@ function haptic(ms=12){try{if(navigator.vibrate&&(!navigator.userActivation||nav
 // Deep Linking / URL State
 function getShareURL(){
  const u=new URL(window.location.href);u.search='';u.searchParams.set('m',MODE);
- if(MODE==='units'){
+ if(MODE==='units'&&UNITS_TOOL==='geo'){
+  u.searchParams.set('ut','geo');u.searchParams.set('gt',GEO.tool);u.searchParams.set('gs',GEO.tool==='solids'?GEO.solid:GEO.shape);
+ }else if(MODE==='units'){
   const cat=CATS[S.ci];if(cat)u.searchParams.set('cat',cat.name);
   const v=document.querySelector('#v')?.value;if(v)u.searchParams.set('v',v);
   const sf=document.querySelector('#sf')?.value;if(sf)u.searchParams.set('sf',sf);
@@ -2195,8 +2232,6 @@ function getShareURL(){
  }else if(MODE==='scale'){
   u.searchParams.set('sm',SCS.m||'d2r');if(SCS.v)u.searchParams.set('v',SCS.v);
   if(SCS.s1)u.searchParams.set('s1',SCS.s1);if(SCS.s2)u.searchParams.set('s2',SCS.s2);
- }else if(MODE==='geo'){
-  u.searchParams.set('gt',GEO.tool);u.searchParams.set('gs',GEO.tool==='solids'?GEO.solid:GEO.shape);
  }else if(MODE==='graph'){
   const fn=document.querySelector('#g-fn')?.value;if(fn)u.searchParams.set('fn',fn);
   const xmin=document.querySelector('#g-xmin')?.value;if(xmin)u.searchParams.set('xmin',xmin);
@@ -2211,8 +2246,12 @@ function applyURLParams(){
  try{
   const p=new URLSearchParams(window.location.search),m=p.get('m');
   if(!m)return;
-  if(['units','cur','scale','geo','graph','static'].includes(m))MODE=m;
-  if(m==='units'){
+  if(m==='geo'){MODE='units';UNITS_TOOL='geo';}else if(['units','cur','scale','graph','static'].includes(m))MODE=m;
+  if(m==='units'&&p.get('ut')==='geo'){UNITS_TOOL='geo';
+   if(['shapes','pyth','slope','solids'].includes(p.get('gt')))GEO.tool=p.get('gt');
+   if(GEO_SHAPE_FIELDS[p.get('gs')])GEO.shape=p.get('gs');
+   if(GEO_SOLID_FIELDS[p.get('gs')])GEO.solid=p.get('gs');
+  }else if(m==='units'){
    const ci=p.has('cat')?CATS.findIndex(c=>c.name===p.get('cat')):S.ci;
    if(ci>=0&&ci<CATS.length){const cat=CATS[ci],fi=p.has('sf')?Number(p.get('sf')):cat.def[0],ti=p.has('st')?Number(p.get('st')):cat.def[1];setCat(ci,Number.isInteger(fi)&&cat.units[fi]?fi:cat.def[0],Number.isInteger(ti)&&cat.units[ti]?ti:cat.def[1]);}
    if(p.has('v')){S.v=p.get('v');const input=document.querySelector('#v');if(input)input.value=S.v;update();}
@@ -2272,7 +2311,7 @@ function initSpotlight(){
    {title:LANG==='en'?'Unit converter':'Convertitore unità',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('units')},
    {title:LANG==='en'?'Currency converter':'Convertitore valute',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('cur')},
    {title:LANG==='en'?'Drawing scales':'Scale di disegno',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('scale')},
-   {title:LANG==='en'?'Geometry and slopes':'Geometria e pendenze',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('geo')},
+   {title:LANG==='en'?'Geometry and slopes':'Geometria e pendenze',tag:LANG==='en'?'Tool':'Strumento',action:()=>{UNITS_TOOL='geo';setMode('units');}},
    {title:LANG==='en'?'Function study & graphs':'Studio di funzione e grafici',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('graph')},
    {title:LANG==='en'?'Beam structural analysis':'Calcoli statici travi',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('static')}
   ];
@@ -2331,6 +2370,7 @@ function initSpotlight(){
 if(typeof graphTranslate==='function')graphTranslate();
 
 loadExtras();
+applySeedExamples();
 applyURLParams();
 calcLoad();
 if(SCS.v==='3.2'&&L0==='it') SCS.v='3,2';

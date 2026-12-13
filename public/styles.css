@@ -1745,7 +1745,7 @@ details.how>summary,.stat-formula-card>summary{min-height:44px;display:flex;alig
   #s-fit-apply{width:100%;min-height:48px}
 }
 
-/* --- Geometria e pendenze + navigazione a 6 voci --- */
+/* --- Geometria e pendenze (dentro Unità) --- */
 .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1 0 auto;min-height:44px;white-space:nowrap}
@@ -1786,12 +1786,150 @@ details.how>summary,.stat-formula-card>summary{min-height:44px;display:flex;alig
 
 #geo-seg button{flex:1 1 40%}
 @media(min-width:700px){#geo-seg button{flex:1 1 0}}
-/* 6 sezioni: su mobile griglia 3x2 leggibile, su PC una riga sola. */
-@media(max-width:899px){
-  #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;overflow:visible}
-  #tabs button{grid-column:auto!important;min-height:44px;padding:.45rem .25rem;font-size:.84rem;white-space:normal}
+
+/* Scelta interna a Unità: Converti / Geometria e pendenze */
+#units-seg button{flex:1 1 0;min-height:52px}
+#units-seg button strong{display:block}
+#units-seg button small{display:block;color:var(--muted);font-weight:550;margin-top:.15rem}
+
+/* ============================================================
+   v2.3.0 — Liquid Glass (imitazione web in stile iOS 26)
+   Vetro traslucido con blur e saturazione sulle superfici
+   chiave (navigazione sticky, testata, segmentati, overlay),
+   bordo luminoso speculare e ombre morbide. Le schede sono
+   traslucide senza backdrop-filter: effetto vetro sul fondo
+   sfumato, senza costo di rendering su mobile.
+   ============================================================ */
+:root{
+  --glass:color-mix(in srgb,var(--surface) 68%,transparent);
+  --glass-strong:color-mix(in srgb,var(--surface) 82%,transparent);
+  --glass-card:color-mix(in srgb,var(--surface) 78%,transparent);
+  --glass-border:color-mix(in srgb,#FFFFFF 65%,var(--line));
+  --glass-highlight:rgba(255,255,255,.75);
+  --glass-shade:rgba(0,0,0,.05);
+  --glass-shadow:0 12px 32px rgba(0,0,0,.10),0 2px 8px rgba(0,0,0,.06);
 }
-@media(min-width:900px){
-  #tabs{display:flex;flex-wrap:nowrap;max-width:56rem}
-  #tabs button{flex:1 1 0;white-space:nowrap}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --glass:color-mix(in srgb,var(--surface-raised) 58%,transparent);
+  --glass-strong:color-mix(in srgb,var(--surface-raised) 74%,transparent);
+  --glass-card:color-mix(in srgb,var(--surface) 82%,transparent);
+  --glass-border:color-mix(in srgb,#FFFFFF 22%,var(--line));
+  --glass-highlight:rgba(255,255,255,.28);
+  --glass-shade:rgba(0,0,0,.35);
+  --glass-shadow:0 14px 36px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.4);
+}}
+:root[data-theme="dark"]{
+  --glass:color-mix(in srgb,var(--surface-raised) 58%,transparent);
+  --glass-strong:color-mix(in srgb,var(--surface-raised) 74%,transparent);
+  --glass-card:color-mix(in srgb,var(--surface) 82%,transparent);
+  --glass-border:color-mix(in srgb,#FFFFFF 22%,var(--line));
+  --glass-highlight:rgba(255,255,255,.28);
+  --glass-shade:rgba(0,0,0,.35);
+  --glass-shadow:0 14px 36px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.4);
 }
+/* Fondo con aloni morbidi in palette: dà al vetro qualcosa da sfumare */
+body{
+  background:
+    radial-gradient(38rem 26rem at 8% -6%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 65%),
+    radial-gradient(34rem 24rem at 102% 22%,color-mix(in srgb,var(--art-secondary) 13%,transparent),transparent 65%),
+    radial-gradient(30rem 22rem at 50% 108%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 65%),
+    var(--bg);
+  background-attachment:fixed;
+}
+/* Navigazione sticky: vetro vero, il contenuto scorre sotto */
+#tabs{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  border:1px solid var(--glass-border);border-radius:999px;
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 var(--glass-shade);
+  padding:4px;
+}
+#tabs button{border-radius:999px}
+#tabs button[aria-pressed="true"]{
+  background:var(--glass-strong);
+  box-shadow:0 4px 14px rgba(0,0,0,.12),inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 var(--glass-shade);
+}
+/* Testata: pulsanti tondi di vetro e selettore lingua */
+.hdr-btn,.themebtn,.lang{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 var(--glass-shade);
+}
+.lang button[aria-pressed="true"]{
+  background:var(--glass-strong);
+  box-shadow:0 3px 10px rgba(0,0,0,.12),inset 0 1px 0 var(--glass-highlight);
+}
+/* Segmentati interni (Unità, scale, geometria, statica) */
+.seg,.stat-case-tabs{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
+  border:1px solid var(--glass-border);border-radius:20px;
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 var(--glass-shade);
+}
+.seg button,.stat-case-tabs button{border-radius:16px}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"],
+.stat-case-tabs button[aria-pressed="true"]{
+  background:var(--glass-strong);
+  box-shadow:0 4px 14px rgba(0,0,0,.12),inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 var(--glass-shade);
+}
+/* Schede: vetro traslucido sul fondo, bordo luminoso, angoli ampi */
+.conv,.explain,.calc,.graph-card,.graph-study,.stat-card,.expl,.how,
+#list,.rows,.currency-history,.currency-shortcuts,.scale-result-card,
+.graph-intro,.graph-controls,.graph-learn,.kirchhoff-card,.geo-card{
+  background:linear-gradient(160deg,color-mix(in srgb,var(--surface) 88%,transparent),var(--glass-card));
+  border:1px solid var(--glass-border);border-radius:26px;
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 var(--glass-shade);
+}
+/* Chip e pulsanti secondari di vetro */
+#cats button,.cchips button,.graph-examples button,.geo-chips button,.meta button,.stat-action-btn{
+  background:var(--glass-strong);
+  border:1px solid var(--glass-border);
+  box-shadow:0 4px 14px rgba(0,0,0,.07),inset 0 1px 0 var(--glass-highlight);
+}
+#cats button[aria-pressed="true"],.cchips button[aria-pressed="true"],.geo-chips button[aria-pressed="true"]{
+  background:var(--accent-fill);border-color:transparent;color:var(--accent-ink);
+  box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.pill{box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+/* Tasto scambio: sfera di vetro */
+#swap,#cswap{
+  background:var(--glass-strong);
+  -webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight),inset 0 -2px 6px var(--glass-shade);
+}
+/* Ricerca e overlay */
+.search input,.flt{
+  background:var(--glass-strong);
+  -webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
+  border:1px solid var(--glass-border);border-radius:999px;
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight);
+}
+#hits,#spotlight-dialog{
+  background:var(--glass-strong);
+  -webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
+  border:1px solid var(--glass-border);border-radius:26px;
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 var(--glass-shade);
+}
+#toast{
+  background:var(--glass-strong);color:var(--ink);
+  -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight);
+}
+/* Fallback: niente backdrop-filter o trasparenza ridotta = quasi opaco */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #tabs,.hdr-btn,.themebtn,.lang,.seg,.stat-case-tabs,#swap,#cswap,
+  .search input,.flt,#hits,#spotlight-dialog,#toast{background:var(--surface)}
+}
+@media(prefers-reduced-transparency:reduce){
+  :root{--glass:var(--surface);--glass-strong:var(--surface);--glass-card:var(--surface)}
+  #tabs,.hdr-btn,.themebtn,.lang,.seg,.stat-case-tabs,#swap,#cswap,
+  .search input,.flt,#hits,#spotlight-dialog,#toast{
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface);
+  }
+  body{background:var(--bg)}
+}
+
+@media(max-width:760px){#tabs{border-radius:28px}}
