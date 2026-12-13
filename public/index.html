@@ -126,12 +126,14 @@ var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',
 <div id="units-geo" hidden>
     <section class="explain geo-intro"><h2 id="geo-title">Geometria e pendenze</h2><p id="geo-intro" class="note"></p></section>
     <div class="seg" id="geo-seg" role="group" aria-label="Geometria e pendenze">
+      <button type="button" data-tool="conv"><strong></strong><small></small></button>
       <button type="button" data-tool="shapes"><strong></strong><small></small></button>
       <button type="button" data-tool="pyth"><strong></strong><small></small></button>
       <button type="button" data-tool="slope"><strong></strong><small></small></button>
       <button type="button" data-tool="solids"><strong></strong><small></small></button>
     </div>
-    <div class="geo-columns">
+    <div id="geo-conv-host" hidden></div>
+    <div class="geo-columns" id="geo-columns">
       <section class="conv geo-card" aria-label="Geometria">
         <div id="geo-chips" class="geo-chips" role="group" aria-label="Figura"></div>
         <div class="field geo-field"><label for="geo-unit" id="geo-unit-label">Unità delle misure</label><select id="geo-unit"></select></div>

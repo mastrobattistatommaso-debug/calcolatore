@@ -214,6 +214,12 @@ function renderScene(){
 
 let LANG='it';
 CATS.forEach(c=>c.units.forEach(u=>{u.cat=c.name;}));
+/* Categorie geometriche (v2.3.2): lunghezza, area, volume e angolo
+   stanno nel lato "Geometria e pendenze", non in "Converti unità".
+   L'ordine di CATS non cambia: indici salvati, cronologia, preferiti
+   e link condivisi restano validi. */
+const GEO_CATS=new Set(['Lunghezza','Area','Volume','Angolo']);
+const isGeoCat=ci=>!!CATS[ci]&&GEO_CATS.has(CATS[ci].name);
 const I18N={
 it:{h1:'Calcolatore',search:"Cerca un'unità",ph:"Cerca un'unità: miglio, psi, CV, byte…",cats:'Categorie di misura',scene:'A cosa serve questa misura',conv:'Conversione',from:'Da',to:'A',fromU:'Unità di partenza',toU:'Unità di arrivo',swap:'Inverti le unità',copy:'Copia',copied:'Copiato',copyFail:'Copia non riuscita',nothing:'Niente da copiare',infoLbl:'Equivalenze e note',know:'Da sapere',same:(a,b)=>`${a} e ${b} sono la stessa misura: il valore non cambia.`,list:n=>`Tutte le unità di ${n}`,hint:"Tocca un'unità dell'elenco per usarla come arrivo.",credit:'Creato da',none:'Nessuna unità trovata',whatFor:'a cosa serve'},
 en:{h1:'Calculator',search:'Search for a unit',ph:'Search a unit: mile, psi, hp, byte…',cats:'Measurement categories',scene:'What this measurement is for',conv:'Conversion',from:'From',to:'To',fromU:'Source unit',toU:'Target unit',swap:'Swap units',copy:'Copy',copied:'Copied',copyFail:'Copy failed',nothing:'Nothing to copy',infoLbl:'Equivalences and notes',know:'Good to know',same:(a,b)=>`${a} and ${b} are the same measure: the value doesn't change.`,list:n=>`All ${n} units`,hint:'Tap a unit in the list to use it as the target.',credit:'Created by',none:'No unit found',whatFor:'what it is for'}
@@ -419,8 +425,10 @@ try{
 function save(){try{localStorage.setItem('convertitore-unita',JSON.stringify(S));}catch(e){}}
 
 function renderCats(){
-  $('#cats').innerHTML=CATS.map((c,i)=>
-    `<button type="button" data-i="${i}" aria-pressed="${i===S.ci}">${cname(c)}</button>`).join('');
+  const geoSide=(typeof UNITS_TOOL!=='undefined'&&UNITS_TOOL==='geo');
+  $('#cats').innerHTML=CATS.map((c,i)=>({c,i}))
+    .filter(({i})=>isGeoCat(i)===geoSide)
+    .map(({c,i})=>`<button type="button" data-i="${i}" aria-pressed="${i===S.ci}">${cname(c)}</button>`).join('');
 }
 function renderSelects(){
   const opts=CATS[S.ci].units.map((u,i)=>`<option value="${i}">${uname(u)} (${usym(u)})</option>`).join('');
@@ -551,7 +559,15 @@ function setCat(i,fi,ti){
   S.ci=i;
   S.fi=fi!==undefined?fi:CATS[i].def[0];
   S.ti=ti!==undefined?ti:CATS[i].def[1];
+  /* Una categoria geometrica vive nel lato Geometria (strumento
+     "Converti misure"), le altre nel lato Converti: ricerca, Cmd+K,
+     cronologia, preferiti e link atterrano sempre al posto giusto. */
+  if(typeof UNITS_TOOL!=='undefined'&&typeof GEO!=='undefined'){
+    if(isGeoCat(i)){UNITS_TOOL='geo';GEO.tool='conv';}
+    else if(UNITS_TOOL==='geo'&&GEO.tool==='conv'){UNITS_TOOL='convert';}
+  }
   renderCats(); renderSelects(); update(); unitsInitialized=true;
+  if(typeof setUnitsTool==='function'&&MODE==='units') setUnitsTool(UNITS_TOOL);
   $('#scene').hidden=true; $('#exper').hidden=true; $('#fx').hidden=true;
   scheduleUnitExtras();
 }
@@ -1731,10 +1747,10 @@ function applyLang2(){
 
 /* --- Geometria e pendenze --- */
 const GT={
-it:{tab:'Geometria',title:'Geometria e pendenze',segConvert:'Converti unità',segConvertDesc:"Da un'unità all'altra",segGeo:'Geometria e pendenze',segGeoDesc:'Aree, volumi, Pitagora, rampe',segLabel:'Unità di misura',
- intro:'Aree, perimetri, volumi, Pitagora e pendenze. Scrivi le misure: il risultato si aggiorna da solo.',
- tools:{shapes:'Figure piane',pyth:'Pitagora',slope:'Pendenze',solids:'Volumi'},
- toolDesc:{shapes:'Area e perimetro',pyth:'Trova il lato che manca',slope:'Rampe e tetti',solids:'Solidi comuni'},
+it:{tab:'Geometria',title:'Geometria e pendenze',segConvert:'Converti unità',segConvertDesc:"Da un'unità all'altra",segGeo:'Geometria e pendenze',segGeoDesc:'Misure, aree, volumi, Pitagora, rampe',segLabel:'Unità di misura',
+ intro:'Conversioni di lunghezza, area, volume e angoli, più aree, perimetri, volumi, Pitagora e pendenze. Scrivi le misure: il risultato si aggiorna da solo.',
+ tools:{conv:'Converti misure',shapes:'Figure piane',pyth:'Pitagora',slope:'Pendenze',solids:'Volumi'},
+ toolDesc:{conv:'Lunghezza, area, volume, angoli',shapes:'Area e perimetro',pyth:'Trova il lato che manca',slope:'Rampe e tetti',solids:'Solidi comuni'},
  unit:'Unità delle misure',area:'Area',perimeter:'Perimetro',volume:'Volume',surface:'Superficie totale',
  circumference:'Circonferenza',copy:'Copia risultato',optional:'facoltativo',
  shapes:{square:'Quadrato',rectangle:'Rettangolo',triangle:'Triangolo',circle:'Cerchio',trapezoid:'Trapezio',parallelogram:'Parallelogramma'},
@@ -1777,10 +1793,10 @@ it:{tab:'Geometria',title:'Geometria e pendenze',segConvert:'Converti unità',se
  errSlope:'Scrivi una distanza orizzontale più grande di zero. Il dislivello può anche essere negativo, se scendi.',
  errDegrees:'Scrivi un angolo tra −90° e 90°, senza arrivare a 90°: a 90° la salita sarebbe verticale.',
  degToPct:'da gradi a percentuale',pctToDeg:'da percentuale a gradi'},
-en:{tab:'Geometry',title:'Geometry and slopes',segConvert:'Convert units',segConvertDesc:'From one unit to another',segGeo:'Geometry and slopes',segGeoDesc:'Areas, volumes, Pythagoras, ramps',segLabel:'Units of measure',
- intro:'Areas, perimeters, volumes, Pythagoras and slopes. Enter the measurements: the result updates by itself.',
- tools:{shapes:'Plane shapes',pyth:'Pythagoras',slope:'Slopes',solids:'Volumes'},
- toolDesc:{shapes:'Area and perimeter',pyth:'Find the missing side',slope:'Ramps and roofs',solids:'Common solids'},
+en:{tab:'Geometry',title:'Geometry and slopes',segConvert:'Convert units',segConvertDesc:'From one unit to another',segGeo:'Geometry and slopes',segGeoDesc:'Measures, areas, volumes, Pythagoras, ramps',segLabel:'Units of measure',
+ intro:'Length, area, volume and angle conversions, plus areas, perimeters, volumes, Pythagoras and slopes. Enter the measurements: the result updates by itself.',
+ tools:{conv:'Convert measures',shapes:'Plane shapes',pyth:'Pythagoras',slope:'Slopes',solids:'Volumes'},
+ toolDesc:{conv:'Length, area, volume, angles',shapes:'Area and perimeter',pyth:'Find the missing side',slope:'Ramps and roofs',solids:'Common solids'},
  unit:'Unit of the measurements',area:'Area',perimeter:'Perimeter',volume:'Volume',surface:'Total surface',
  circumference:'Circumference',copy:'Copy result',optional:'optional',
  shapes:{square:'Square',rectangle:'Rectangle',triangle:'Triangle',circle:'Circle',trapezoid:'Trapezoid',parallelogram:'Parallelogram'},
@@ -1877,6 +1893,13 @@ function renderGeo(){
   b.querySelector('strong').textContent=gT('tools')[b.dataset.tool];
   b.querySelector('small').textContent=gT('toolDesc')[b.dataset.tool];
   b.setAttribute('aria-pressed',String(b.dataset.tool===GEO.tool));});
+ if(GEO.tool!=='conv') placeConverter();
+ if(GEO.tool==='conv'){
+  /* Convertitore geometrico: lo stesso blocco di conversione (niente
+     doppioni) spostato qui, con le sole categorie geometriche. */
+  restoreSide('geo'); placeConverter(); renderCats(); renderSelects(); update(); scheduleUnitExtras(); geoSave();
+  return;
+ }
  $('#geo-unit-label').textContent=gT('unit');
  const unitSel=$('#geo-unit');
  if(unitSel.options.length!==3) unitSel.innerHTML=['mm','cm','m'].map(u=>`<option value="${u}">${u}</option>`).join('');
@@ -2019,14 +2042,46 @@ function initGeo(){
 
 let curOpened=false;
 let UNITS_TOOL='convert';
+/* Stato del convertitore ricordato per lato: passando da Converti a
+   Geometria (e ritorno) ritrovi la categoria che avevi lasciato. */
+const sideSnap={convert:null,geo:null};
+function snapSide(side){
+  if((side==='geo')===isGeoCat(S.ci)) sideSnap[side]={ci:S.ci,fi:S.fi,ti:S.ti,v:S.v};
+}
+function restoreSide(side){
+  if((side==='geo')===isGeoCat(S.ci)) return;
+  const snap=sideSnap[side];
+  if(snap&&CATS[snap.ci]&&(side==='geo')===isGeoCat(snap.ci)){S={ci:snap.ci,fi:snap.fi,ti:snap.ti,v:snap.v};return;}
+  const ci=CATS.findIndex(c=>c.name===(side==='geo'?'Area':'Massa'));
+  S={ci:ci,fi:CATS[ci].def[0],ti:CATS[ci].def[1],v:side==='geo'?'1':'70'};
+}
+/* Il blocco convertitore è uno solo: nel lato Geometria, strumento
+   "Converti misure", si sposta dentro il lato geometria; altrimenti
+   torna a casa nel lato Converti. Stato, cronologia e preferiti
+   restano gli stessi, senza doppioni di codice o di interfaccia. */
+function placeConverter(){
+  const conv=document.querySelector('#units-convert'),geo=document.querySelector('#units-geo'),
+        host=document.querySelector('#geo-conv-host'),cols=document.querySelector('#geo-columns');
+  if(!conv||!geo||!host) return;
+  const inGeo=UNITS_TOOL==='geo'&&GEO.tool==='conv';
+  if(inGeo){host.appendChild(conv);host.hidden=false;if(cols)cols.hidden=true;conv.hidden=false;}
+  else{
+    if(conv.parentNode!==geo.parentNode) geo.parentNode.insertBefore(conv,geo);
+    host.hidden=true;if(cols)cols.hidden=false;
+    conv.hidden=UNITS_TOOL!=='convert';
+  }
+  geo.hidden=UNITS_TOOL!=='geo';
+}
 function setUnitsTool(t){
-  UNITS_TOOL=(t==='geo')?'geo':'convert';
+  const target=(t==='geo')?'geo':'convert';
+  if(target!==UNITS_TOOL) snapSide(UNITS_TOOL);
+  UNITS_TOOL=target;
   try{localStorage.setItem('convertitore-units-tool',UNITS_TOOL);}catch(e){}
-  const conv=document.querySelector('#units-convert'),geo=document.querySelector('#units-geo');
-  if(conv)conv.hidden=UNITS_TOOL!=='convert';
-  if(geo)geo.hidden=UNITS_TOOL!=='geo';
+  if(UNITS_TOOL==='convert'||GEO.tool==='conv') restoreSide(UNITS_TOOL);
+  placeConverter();
   document.querySelectorAll('#units-seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.utool===UNITS_TOOL)));
   if(UNITS_TOOL==='geo') renderGeo();
+  else if(unitsInitialized){renderCats();renderSelects();update();scheduleUnitExtras();}
 }
 function setMode(m){
   if(m==='geo'){UNITS_TOOL='geo';m='units';}
@@ -2080,7 +2135,7 @@ function applySeedExamples(){
   const seed=deviceSeed(); if(!seed) return;
   const has=k=>{try{return localStorage.getItem(k)!==null;}catch(e){return true;}};
   if(!has('convertitore-unita')){
-    const ex=[['Lunghezza','5'],['Massa','70'],['Temperatura','25'],['Velocità','90'],['Lunghezza','42'],['Energia','2'],['Pressione','101'],['Dati','500']];
+    const ex=[['Massa','70'],['Temperatura','25'],['Velocità','90'],['Tempo','2'],['Energia','2'],['Pressione','101'],['Dati','500'],['Forza','500']];
     const [cat,v]=ex[seedPick(seed,11,ex.length)];
     const ci=CATS.findIndex(c=>c.name===cat);
     if(ci>=0){S.ci=ci;S.fi=CATS[ci].def[0];S.ti=CATS[ci].def[1];S.v=v;}
@@ -2111,9 +2166,12 @@ function loadExtras(){
   try{const c=JSON.parse(localStorage.getItem('convertitore-cur')||'null');if(c&&typeof c.a==='string'&&RATES.rates[c.f]&&RATES.rates[c.t])C=c;}catch(e){}
   try{const pairs=JSON.parse(localStorage.getItem('convertitore-cur-pairs')||'null');if(pairs){CUR_PAIRS.favorites=Array.isArray(pairs.favorites)?pairs.favorites.filter(k=>/^[A-Z]{3,4}:[A-Z]{3,4}$/.test(k)).slice(0,12):[];CUR_PAIRS.recent=Array.isArray(pairs.recent)?pairs.recent.filter(k=>/^[A-Z]{3,4}:[A-Z]{3,4}$/.test(k)).slice(0,5):[];}}catch(e){}
   try{const sc=JSON.parse(localStorage.getItem('convertitore-scale')||'null');if(sc&&sc.m&&sc.v!==undefined&&sc.su&&sc.ru)SCS=Object.assign(SCS,sc);}catch(e){}
-  try{const g=JSON.parse(localStorage.getItem('convertitore-geo')||'null');if(g&&typeof g==='object'){if(['shapes','pyth','slope','solids'].includes(g.tool))GEO.tool=g.tool;if(GEO_SHAPE_FIELDS[g.shape])GEO.shape=g.shape;if(GEO_SOLID_FIELDS[g.solid])GEO.solid=g.solid;if(['mm','cm','m'].includes(g.unit))GEO.unit=g.unit;if(g.vals&&typeof g.vals==='object')GEO.vals=g.vals;if(g.pyth)GEO.pyth=Object.assign(GEO.pyth,g.pyth);if(['rise','percent','convert'].includes(g.slopeMode))GEO.slopeMode=g.slopeMode;if(g.slope)GEO.slope=Object.assign(GEO.slope,g.slope);}}catch(e){}
+  try{const g=JSON.parse(localStorage.getItem('convertitore-geo')||'null');if(g&&typeof g==='object'){if(['conv','shapes','pyth','slope','solids'].includes(g.tool))GEO.tool=g.tool;if(GEO_SHAPE_FIELDS[g.shape])GEO.shape=g.shape;if(GEO_SOLID_FIELDS[g.solid])GEO.solid=g.solid;if(['mm','cm','m'].includes(g.unit))GEO.unit=g.unit;if(g.vals&&typeof g.vals==='object')GEO.vals=g.vals;if(g.pyth)GEO.pyth=Object.assign(GEO.pyth,g.pyth);if(['rise','percent','convert'].includes(g.slopeMode))GEO.slopeMode=g.slopeMode;if(g.slope)GEO.slope=Object.assign(GEO.slope,g.slope);}}catch(e){}
   try{const ut=localStorage.getItem('convertitore-units-tool');if(ut==='geo'||ut==='convert')UNITS_TOOL=ut;}catch(e){}
   try{const mo=localStorage.getItem('convertitore-mode');if(mo==='geo'){MODE='units';UNITS_TOOL='geo';}else if(mo==='units'||mo==='cur'||mo==='scale'||mo==='graph'||mo==='static')MODE=mo;}catch(e){}
+  /* Categoria geometrica salvata ma lato Converti: si atterra nel lato
+     Geometria, strumento "Converti misure", senza perdere la misura. */
+  try{if(localStorage.getItem('convertitore-unita')!==null&&isGeoCat(S.ci)&&UNITS_TOOL==='convert'){UNITS_TOOL='geo';GEO.tool='conv';}}catch(e){}
 }
 const SUN_I=`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/></svg>`;
 const MOON_I=`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/></svg>`;
@@ -2244,6 +2302,7 @@ function getShareURL(){
  const u=new URL(window.location.href);u.search='';u.searchParams.set('m',MODE);
  if(MODE==='units'&&UNITS_TOOL==='geo'){
   u.searchParams.set('ut','geo');u.searchParams.set('gt',GEO.tool);u.searchParams.set('gs',GEO.tool==='solids'?GEO.solid:GEO.shape);
+  if(GEO.tool==='conv'&&CATS[S.ci]){u.searchParams.set('cat',CATS[S.ci].name);const v=document.querySelector('#v')?.value;if(v)u.searchParams.set('v',v);const sf=document.querySelector('#sf')?.value;if(sf)u.searchParams.set('sf',sf);const st=document.querySelector('#st')?.value;if(st)u.searchParams.set('st',st);}
  }else if(MODE==='units'){
   const cat=CATS[S.ci];if(cat)u.searchParams.set('cat',cat.name);
   const v=document.querySelector('#v')?.value;if(v)u.searchParams.set('v',v);
@@ -2270,15 +2329,16 @@ function applyURLParams(){
   if(!m)return;
   if(m==='geo'){MODE='units';UNITS_TOOL='geo';}else if(['units','cur','scale','graph','static'].includes(m))MODE=m;
   if(m==='units'&&p.get('ut')==='geo'){UNITS_TOOL='geo';
-   if(['shapes','pyth','slope','solids'].includes(p.get('gt')))GEO.tool=p.get('gt');
+   if(['conv','shapes','pyth','slope','solids'].includes(p.get('gt')))GEO.tool=p.get('gt');
    if(GEO_SHAPE_FIELDS[p.get('gs')])GEO.shape=p.get('gs');
    if(GEO_SOLID_FIELDS[p.get('gs')])GEO.solid=p.get('gs');
+   if(p.has('cat')){const ci=CATS.findIndex(c=>c.name===p.get('cat'));if(ci>=0&&isGeoCat(ci)){const cat=CATS[ci],fi=p.has('sf')?Number(p.get('sf')):cat.def[0],ti=p.has('st')?Number(p.get('st')):cat.def[1];setCat(ci,Number.isInteger(fi)&&cat.units[fi]?fi:cat.def[0],Number.isInteger(ti)&&cat.units[ti]?ti:cat.def[1]);if(p.has('v')){S.v=p.get('v');const input=document.querySelector('#v');if(input)input.value=S.v;update();}}}
   }else if(m==='units'){
    const ci=p.has('cat')?CATS.findIndex(c=>c.name===p.get('cat')):S.ci;
    if(ci>=0&&ci<CATS.length){const cat=CATS[ci],fi=p.has('sf')?Number(p.get('sf')):cat.def[0],ti=p.has('st')?Number(p.get('st')):cat.def[1];setCat(ci,Number.isInteger(fi)&&cat.units[fi]?fi:cat.def[0],Number.isInteger(ti)&&cat.units[ti]?ti:cat.def[1]);}
    if(p.has('v')){S.v=p.get('v');const input=document.querySelector('#v');if(input)input.value=S.v;update();}
   }else if(m==='geo'){
-   if(['shapes','pyth','slope','solids'].includes(p.get('gt')))GEO.tool=p.get('gt');
+   if(['conv','shapes','pyth','slope','solids'].includes(p.get('gt')))GEO.tool=p.get('gt');
    if(GEO_SHAPE_FIELDS[p.get('gs')])GEO.shape=p.get('gs');
    if(GEO_SOLID_FIELDS[p.get('gs')])GEO.solid=p.get('gs');
   }else if(m==='graph'){
@@ -2334,6 +2394,8 @@ function initSpotlight(){
    {title:LANG==='en'?'Currency converter':'Convertitore valute',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('cur')},
    {title:LANG==='en'?'Drawing scales':'Scale di disegno',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('scale')},
    {title:LANG==='en'?'Geometry and slopes':'Geometria e pendenze',tag:LANG==='en'?'Tool':'Strumento',action:()=>{UNITS_TOOL='geo';setMode('units');}},
+   {title:LANG==='en'?'Convert geometric measures':'Converti misure geometriche',tag:LANG==='en'?'Geometry':'Geometria',action:()=>{GEO.tool='conv';UNITS_TOOL='geo';setMode('units');}},
+   {title:LANG==='en'?'Arc length (s = r × θ)':'Lunghezza di un arco (s = r × θ)',tag:LANG==='en'?'Formula':'Formula',action:()=>{setMode('units');setCat('Angolo');}},
    {title:LANG==='en'?'Function study & graphs':'Studio di funzione e grafici',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('graph')},
    {title:LANG==='en'?'Beam structural analysis':'Calcoli statici travi',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('static')}
   ];

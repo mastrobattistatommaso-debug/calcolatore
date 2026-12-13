@@ -1989,3 +1989,25 @@ body{background-attachment:scroll}
 }
 /* Righe fuori schermo non disegnate finché non servono */
 #clist button,#list button{content-visibility:auto;contain-intrinsic-size:auto 56px}
+
+/* v2.3.2: su PC la sezione Unità sfrutta tutta la larghezza.
+   Prima #mode-units era una griglia a due colonne con il selettore
+   Converti/Geometria a sinistra e tutto il resto schiacciato nella
+   colonna destra: metà schermo restava vuota. Ora il selettore sta
+   sopra a tutta larghezza e sotto, in entrambi i lati, il contenuto
+   si dispone in due colonne equilibrate. */
+#geo-seg button{flex:1 1 30%}
+@media(min-width:700px){#geo-seg button{flex:1 1 0}}
+@media(min-width:900px){
+  #mode-units:not([hidden]){display:block}
+  #units-seg{max-width:none}
+  #units-convert:not([hidden]){
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    column-gap:2.25rem;align-items:start}
+  #units-convert>.search,#units-convert>#cats,#units-convert>.expl{grid-column:1/-1}
+  #units-convert>.colL{grid-column:1;min-width:0}
+  #units-convert>.colR{grid-column:2;min-width:0}
+  #units-geo{width:100%}
+  #geo-seg{max-width:none}
+  .geo-columns{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:2.25rem}
+}
