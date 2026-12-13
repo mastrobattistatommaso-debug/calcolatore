@@ -1728,7 +1728,7 @@ function applyLang2(){
   const set=(sel,t)=>{const e=document.querySelector(sel);if(e)e.textContent=t;};
   const attr=(sel,a,v)=>{const e=document.querySelector(sel);if(e)e.setAttribute(a,v);};
   attr('#tabs','aria-label',T2('tabsL')); set('#explt',T2('exSum')); applyTheme();
-  set('#tabs [data-mode=units]',T2('tabU')); set('#tabs [data-mode=cur]',T2('tabC')); set('#tabs [data-mode=scale]',T2('tabS')); set('#tabs [data-mode=graph]',LANG==='en'?'Function study':'Studio di funzione'); set('#tabs [data-mode=static]',LANG==='en'?'Structural analysis':'Calcoli statici'); if(typeof staticTranslate==='function')staticTranslate();
+  set('#tabs [data-mode=units]',T2('tabU')); set('#tabs [data-mode=cur]',T2('tabC')); set('#tabs [data-mode=scale]',T2('tabS')); set('#tabs [data-mode=geo]',gT('tab')); set('#tabs [data-mode=graph]',LANG==='en'?'Function study':'Studio di funzione'); set('#tabs [data-mode=static]',LANG==='en'?'Structural analysis':'Calcoli statici'); if(typeof staticTranslate==='function')staticTranslate();
   set('#btn-share-label',LANG==='en'?'Share':'Condividi'); set('#btn-install-label',LANG==='en'?'Install':'Installa');
   attr('#btn-share','title',LANG==='en'?'Copy shareable link':'Copia link condivisibile'); attr('#btn-spotlight','title',LANG==='en'?'Quick search (Cmd+K)':'Ricerca rapida (Cmd+K)');
   attr('#sp-input','placeholder',LANG==='en'?'Search units, formulas, currencies, beam tools...':'Cerca unità, formule, valute, strumenti statici...');
@@ -1743,16 +1743,307 @@ function applyLang2(){
   attr('#sc1n','aria-label',T2('sCustomN')); attr('#sc2n','aria-label',T2('sCustomN'));
   set('#showt',T2('sHowT')); $('#showb').innerHTML=T2('sHowH');
 }
+
+/* --- Geometria e pendenze --- */
+const GT={
+it:{tab:'Geometria',title:'Geometria e pendenze',
+ intro:'Aree, perimetri, volumi, Pitagora e pendenze. Scrivi le misure: il risultato si aggiorna da solo.',
+ tools:{shapes:'Figure piane',pyth:'Pitagora',slope:'Pendenze',solids:'Volumi'},
+ toolDesc:{shapes:'Area e perimetro',pyth:'Trova il lato che manca',slope:'Rampe e tetti',solids:'Solidi comuni'},
+ unit:'Unità delle misure',area:'Area',perimeter:'Perimetro',volume:'Volume',surface:'Superficie totale',
+ circumference:'Circonferenza',copy:'Copia risultato',optional:'facoltativo',
+ shapes:{square:'Quadrato',rectangle:'Rettangolo',triangle:'Triangolo',circle:'Cerchio',trapezoid:'Trapezio',parallelogram:'Parallelogramma'},
+ solids:{box:'Parallelepipedo',cylinder:'Cilindro',prism:'Prisma triangolare'},
+ fields:{side:'Lato',width:'Larghezza',height:'Altezza',base:'Base',sideA:'Lato a',sideB:'Lato b',sideC:'Lato c',
+  radius:'Raggio',diameter:'Diametro',baseMajor:'Base maggiore',baseMinor:'Base minore',legA:'Lato obliquo 1',legB:'Lato obliquo 2',
+  length:'Lunghezza',depth:'Profondità'},
+ formulas:{square:'Area = lato × lato · Perimetro = lato × 4',
+  rectangle:'Area = larghezza × altezza · Perimetro = 2 × (larghezza + altezza)',
+  triangle:'Area = base × altezza ÷ 2 · Perimetro = somma dei tre lati',
+  circle:'Area = π × raggio² · Circonferenza = 2 × π × raggio',
+  trapezoid:'Area = (base maggiore + base minore) × altezza ÷ 2',
+  parallelogram:'Area = base × altezza · Perimetro = 2 × (base + lato)',
+  box:'Volume = lunghezza × profondità × altezza',
+  cylinder:'Volume = π × raggio² × altezza',
+  prism:'Volume = (base × altezza ÷ 2) × lunghezza'},
+ notes:{triangle:'Per il perimetro scrivi anche i tre lati. Senza lati vedi solo l’area.',
+  trapezoid:'Per il perimetro scrivi anche i due lati obliqui. Senza lati vedi solo l’area.',
+  parallelogram:'L’altezza è la distanza tra le due basi, non la lunghezza del lato obliquo. Per il perimetro scrivi anche il lato.',
+  circle:'Il raggio va dal centro al bordo. Il diametro è il doppio del raggio: scrivi uno dei due.',
+  cylinder:'Il raggio va dal centro al bordo della base rotonda. Scrivi raggio oppure diametro.',
+  prism:'Prima calcoli l’area del triangolo di base, poi la moltiplichi per la lunghezza del prisma.'},
+ errInvalid:'Scrivi misure più grandi di zero. Usa la virgola per i decimali, per esempio 2,5.',
+ errTriangle:'Questi tre lati non chiudono un triangolo: ogni lato deve essere più corto della somma degli altri due. Controlla le misure.',
+ errPythCount:'Scrivi due lati e lascia vuoto quello da trovare.',
+ errPythLeg:'Un cateto non può essere lungo quanto l’ipotenusa, né più lungo. L’ipotenusa è sempre il lato più lungo.',
+ pythIntro:'In un triangolo rettangolo, il lato più lungo si chiama ipotenusa. Scrivi due lati e lascia vuoto quello da trovare.',
+ pythA:'Cateto a',pythB:'Cateto b',pythC:'Ipotenusa c',pythFound:'Lato trovato',
+ pythFormula:'a² + b² = c². Esempio: 3² + 4² = 9 + 16 = 25, quindi c = 5.',
+ pythArea:'Area del triangolo',
+ slopeIntro:'La pendenza dice quanto sali mentre vai avanti. 10% vuol dire: ogni 10 metri in avanti sali di 1 metro.',
+ slopeModes:{rise:'Dislivello e distanza',percent:'Pendenza e distanza',convert:'Percentuale e gradi'},
+ rise:'Dislivello (quanto sali)',run:'Distanza orizzontale (quanto vai avanti)',
+ percent:'Pendenza (%)',degrees:'Angolo (gradi)',
+ slopeResult:'Pendenza',slopeDegrees:'Angolo',slopeRise:'Dislivello',oneIn:'Cioè 1 ogni',
+ slopeSentence:(p,rise,run)=>`Con il ${p}% sali di ${rise} ogni ${run} in avanti.`,
+ slopeDown:(p,rise,run)=>`Con il ${p}% scendi di ${rise} ogni ${run} in avanti.`,
+ slopeFlat:'Pendenza zero: il percorso è in piano.',
+ slopeFormula:'Pendenza % = dislivello ÷ distanza orizzontale × 100. La distanza è quella in piano, non quella lungo la salita.',
+ errSlope:'Scrivi una distanza orizzontale più grande di zero. Il dislivello può anche essere negativo, se scendi.',
+ errDegrees:'Scrivi un angolo tra −90° e 90°, senza arrivare a 90°: a 90° la salita sarebbe verticale.',
+ degToPct:'da gradi a percentuale',pctToDeg:'da percentuale a gradi'},
+en:{tab:'Geometry',title:'Geometry and slopes',
+ intro:'Areas, perimeters, volumes, Pythagoras and slopes. Enter the measurements: the result updates by itself.',
+ tools:{shapes:'Plane shapes',pyth:'Pythagoras',slope:'Slopes',solids:'Volumes'},
+ toolDesc:{shapes:'Area and perimeter',pyth:'Find the missing side',slope:'Ramps and roofs',solids:'Common solids'},
+ unit:'Unit of the measurements',area:'Area',perimeter:'Perimeter',volume:'Volume',surface:'Total surface',
+ circumference:'Circumference',copy:'Copy result',optional:'optional',
+ shapes:{square:'Square',rectangle:'Rectangle',triangle:'Triangle',circle:'Circle',trapezoid:'Trapezoid',parallelogram:'Parallelogram'},
+ solids:{box:'Cuboid',cylinder:'Cylinder',prism:'Triangular prism'},
+ fields:{side:'Side',width:'Width',height:'Height',base:'Base',sideA:'Side a',sideB:'Side b',sideC:'Side c',
+  radius:'Radius',diameter:'Diameter',baseMajor:'Longer base',baseMinor:'Shorter base',legA:'Sloping side 1',legB:'Sloping side 2',
+  length:'Length',depth:'Depth'},
+ formulas:{square:'Area = side × side · Perimeter = side × 4',
+  rectangle:'Area = width × height · Perimeter = 2 × (width + height)',
+  triangle:'Area = base × height ÷ 2 · Perimeter = sum of the three sides',
+  circle:'Area = π × radius² · Circumference = 2 × π × radius',
+  trapezoid:'Area = (longer base + shorter base) × height ÷ 2',
+  parallelogram:'Area = base × height · Perimeter = 2 × (base + side)',
+  box:'Volume = length × depth × height',
+  cylinder:'Volume = π × radius² × height',
+  prism:'Volume = (base × height ÷ 2) × length'},
+ notes:{triangle:'For the perimeter, also enter the three sides. Without sides you only get the area.',
+  trapezoid:'For the perimeter, also enter the two sloping sides. Without them you only get the area.',
+  parallelogram:'The height is the distance between the two bases, not the length of the sloping side. For the perimeter, also enter the side.',
+  circle:'The radius goes from the centre to the edge. The diameter is twice the radius: enter one of the two.',
+  cylinder:'The radius goes from the centre to the edge of the round base. Enter the radius or the diameter.',
+  prism:'First work out the area of the triangular base, then multiply it by the length of the prism.'},
+ errInvalid:'Enter measurements greater than zero. Use a decimal point, for example 2.5.',
+ errTriangle:'These three sides do not close a triangle: each side must be shorter than the sum of the other two. Check the measurements.',
+ errPythCount:'Enter two sides and leave the one to find empty.',
+ errPythLeg:'A leg cannot be as long as the hypotenuse, or longer. The hypotenuse is always the longest side.',
+ pythIntro:'In a right triangle, the longest side is called the hypotenuse. Enter two sides and leave the one to find empty.',
+ pythA:'Leg a',pythB:'Leg b',pythC:'Hypotenuse c',pythFound:'Side found',
+ pythFormula:'a² + b² = c². Example: 3² + 4² = 9 + 16 = 25, so c = 5.',
+ pythArea:'Triangle area',
+ slopeIntro:'Slope tells you how much you rise as you move forward. 10% means: every 10 metres forward, you rise 1 metre.',
+ slopeModes:{rise:'Rise and distance',percent:'Slope and distance',convert:'Percent and degrees'},
+ rise:'Rise (how much you go up)',run:'Horizontal distance (how far forward)',
+ percent:'Slope (%)',degrees:'Angle (degrees)',
+ slopeResult:'Slope',slopeDegrees:'Angle',slopeRise:'Rise',oneIn:'That is 1 in',
+ slopeSentence:(p,rise,run)=>`At ${p}% you rise ${rise} for every ${run} forward.`,
+ slopeDown:(p,rise,run)=>`At ${p}% you drop ${rise} for every ${run} forward.`,
+ slopeFlat:'Zero slope: the path is level.',
+ slopeFormula:'Slope % = rise ÷ horizontal distance × 100. The distance is the flat distance, not the distance along the slope.',
+ errSlope:'Enter a horizontal distance greater than zero. The rise can also be negative, if you go down.',
+ errDegrees:'Enter an angle between −90° and 90°, without reaching 90°: at 90° the slope would be vertical.',
+ degToPct:'degrees to percent',pctToDeg:'percent to degrees'}
+};
+const gT=k=>GT[LANG][k];
+const GEO_SHAPE_FIELDS={
+ square:[['side','4']],rectangle:[['width','5'],['height','3']],
+ triangle:[['base','6'],['height','4'],['sideA','5','opt'],['sideB','5','opt'],['sideC','6','opt']],
+ circle:[['radius','2','alt'],['diameter','','alt']],
+ trapezoid:[['baseMajor','10'],['baseMinor','6'],['height','4'],['legA','5','opt'],['legB','5','opt']],
+ parallelogram:[['base','7'],['height','3'],['side','4','opt']]};
+const GEO_SOLID_FIELDS={
+ box:[['length','2'],['depth','3'],['height','4']],
+ cylinder:[['radius','1','alt'],['diameter','','alt'],['height','3']],
+ prism:[['base','6'],['height','4'],['length','10']]};
+let GEO={tool:'shapes',shape:'rectangle',solid:'box',unit:'m',vals:{},
+ pyth:{a:'3',b:'4',c:''},slopeMode:'rise',
+ slope:{rise:'1',run:'10',percent:'10',pctIn:'10',degIn:'45'}};
+function geoSave(){try{localStorage.setItem('convertitore-geo',JSON.stringify(GEO));}catch(e){}}
+function geoVal(scope,key,def){const k=scope+'_'+key;return GEO.vals[k]!==undefined?GEO.vals[k]:def;}
+function geoSvg(kind){
+ const s='class="geo-shape" viewBox="0 0 320 190" role="img" aria-hidden="true"';
+ const dim=(x,y,t)=>`<text class="geo-dim" x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+ const L={side:gT('fields').side.toLowerCase(),width:gT('fields').width.toLowerCase(),base:gT('fields').base.toLowerCase(),major:gT('fields').baseMajor.toLowerCase(),minor:gT('fields').baseMinor.toLowerCase(),length:gT('fields').length.toLowerCase(),run:LANG==='en'?'distance':'distanza',rise:LANG==='en'?'rise':'salita'};
+ const art={
+ square:`<rect class="geo-fill" x="105" y="35" width="110" height="110"/><path class="geo-line" d="M105 160h110M105 154v12M215 154v12"/>${dim(160,182,L.side)}`,
+ rectangle:`<rect class="geo-fill" x="60" y="50" width="200" height="105"/><path class="geo-line" d="M60 170h200M60 164v12M260 164v12M278 50v105M272 50h12M272 155h12"/>${dim(160,186,L.width)}${dim(300,108,'h')}`,
+ triangle:`<path class="geo-fill" d="M55 150 160 40 275 150Z"/><path class="geo-dash" d="M160 40v110"/><path class="geo-line" d="M160 138h12v12"/>${dim(165,172,L.base)}${dim(182,100,'h')}`,
+ circle:`<circle class="geo-fill" cx="160" cy="95" r="68"/><path class="geo-line" d="M160 95h68"/><circle class="geo-dot" cx="160" cy="95" r="4"/>${dim(194,86,'r')}`,
+ trapezoid:`<path class="geo-fill" d="M95 55h130l45 95H50Z"/><path class="geo-dash" d="M95 55v95"/><path class="geo-line" d="M95 138h12v12"/>${dim(160,172,L.major)}${dim(160,44,L.minor)}${dim(76,108,'h')}`,
+ parallelogram:`<path class="geo-fill" d="M95 50h170l-45 100H50Z"/><path class="geo-dash" d="M95 50v100"/><path class="geo-line" d="M95 138h12v12"/>${dim(135,172,L.base)}${dim(76,108,'h')}`,
+ box:`<path class="geo-fill" d="M75 70h150v85H75Z"/><path class="geo-soft" d="M75 70l45-35h150l-45 35M270 35v85l-45 35"/>${dim(150,176,L.length)}${dim(292,100,'h')}`,
+ cylinder:`<path class="geo-fill" d="M95 45v100a65 18 0 0 0 130 0V45"/><ellipse class="geo-soft" cx="160" cy="45" rx="65" ry="18"/><path class="geo-line" d="M160 45h65"/>${dim(192,38,'r')}${dim(248,100,'h')}`,
+ prism:`<path class="geo-fill" d="M70 150 130 55l60 95Z"/><path class="geo-soft" d="M130 55l75-25 60 95-75 25M70 150l75 25h120"/>${dim(205,182,L.length)}${dim(130,172,L.base)}`,
+ pyth:`<path class="geo-fill" d="M70 150V55l180 95Z"/><path class="geo-line" d="M70 132h18v18"/>${dim(48,108,'a')}${dim(160,174,'b')}${dim(185,82,'c')}`,
+ slope:`<path class="geo-fill" d="M45 150h230L45 70Z"/><path class="geo-line" d="M45 150h230M275 150V78"/>${dim(160,174,L.run)}${dim(292,118,L.rise)}`};
+ return `<svg ${s}>${art[kind]||art.rectangle}</svg>`;
+}
+function geoAlt(n,unit,power){
+ /* Conversione sensata accanto al risultato: cm²→m², mm²→cm², m²→cm² se piccolo. */
+ const conv={mm:['cm',10],cm:['m',100],m:['cm',0.01]};
+ const c=conv[unit]; if(!c||!isFinite(n)) return '';
+ const v=n/Math.pow(c[1],power);
+ if(unit==='m'&&Math.abs(v)<0.01) return '';
+ return ` = ${fmt(v)} ${c[0]}${power===2?'²':'³'}`;
+}
+function geoResultCard(label,value,sub){
+ return `<div class="geo-result"><span>${esc(label)}</span><output>${esc(value)}</output>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+}
+let geoFieldsKey='';
+function renderGeo(){
+ const host=$('#mode-geo'); if(!host) return;
+ $('#geo-title').textContent=gT('title'); $('#geo-intro').textContent=gT('intro');
+ document.querySelectorAll('#geo-seg button').forEach(b=>{
+  b.querySelector('strong').textContent=gT('tools')[b.dataset.tool];
+  b.querySelector('small').textContent=gT('toolDesc')[b.dataset.tool];
+  b.setAttribute('aria-pressed',String(b.dataset.tool===GEO.tool));});
+ $('#geo-unit-label').textContent=gT('unit');
+ const unitSel=$('#geo-unit');
+ if(unitSel.options.length!==3) unitSel.innerHTML=['mm','cm','m'].map(u=>`<option value="${u}">${u}</option>`).join('');
+ unitSel.value=GEO.unit;
+ const isShape=GEO.tool==='shapes', isSolid=GEO.tool==='solids';
+ const chips=$('#geo-chips');
+ if(isShape||isSolid){
+  const names=isShape?gT('shapes'):gT('solids'), cur=isShape?GEO.shape:GEO.solid;
+  chips.hidden=false;
+  chips.innerHTML=Object.keys(names).map(k=>`<button type="button" data-geo-kind="${k}" aria-pressed="${k===cur}">${esc(names[k])}</button>`).join('');
+ } else chips.hidden=true;
+ /* Campi: ricostruiti solo quando cambia strumento/figura/lingua,
+    così scrivere in un campo non perde mai il fuoco. */
+ const key=[GEO.tool,GEO.shape,GEO.solid,GEO.slopeMode,LANG].join('|');
+ if(key!==geoFieldsKey){
+  geoFieldsKey=key;
+  const field=(id,label,value,opt)=>`<div class="field geo-field"><label for="geo-${id}">${esc(label)}${opt?` <span class="geo-opt">(${esc(gT('optional'))})</span>`:''}</label><input id="geo-${id}" data-geo-field="${id}" class="big-in geo-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(value)}"></div>`;
+  let html='';
+  if(isShape||isSolid){
+   const kind=isShape?GEO.shape:GEO.solid;
+   const defs=(isShape?GEO_SHAPE_FIELDS:GEO_SOLID_FIELDS)[kind];
+   html=defs.map(([k,def,flag])=>field(kind+'_'+k,gT('fields')[k],geoVal(kind,k,def),flag==='opt')).join('');
+  } else if(GEO.tool==='pyth'){
+   html=field('pyth_a',gT('pythA'),GEO.pyth.a)+field('pyth_b',gT('pythB'),GEO.pyth.b)+field('pyth_c',gT('pythC'),GEO.pyth.c);
+  } else {
+   html=`<div class="field geo-field"><label for="geo-slope-mode">${esc(gT('slopeResult'))}</label><select id="geo-slope-mode">${Object.keys(gT('slopeModes')).map(k=>`<option value="${k}"${k===GEO.slopeMode?' selected':''}>${esc(gT('slopeModes')[k])}</option>`).join('')}</select></div>`;
+   if(GEO.slopeMode==='rise') html+=field('slope_rise',gT('rise'),GEO.slope.rise)+field('slope_run',gT('run'),GEO.slope.run);
+   else if(GEO.slopeMode==='percent') html+=field('slope_percent',gT('percent'),GEO.slope.percent)+field('slope_run',gT('run'),GEO.slope.run);
+   else html+=field('slope_pctIn',gT('percent'),GEO.slope.pctIn)+field('slope_degIn',gT('degrees'),GEO.slope.degIn);
+  }
+  $('#geo-fields').innerHTML=html;
+ }
+ computeGeo();
+}
+function geoDims(kind,defs){
+ const d={};
+ defs.forEach(([k,def])=>{const raw=geoVal(kind,k,def);d[k]=String(raw).trim()===''?undefined:parse(raw);});
+ /* Nel parallelepipedo la profondità è la larghezza del solido puro. */
+ if(kind==='box') d.width=d.depth;
+ return d;
+}
+function computeGeo(){
+ const u=GEO.unit, out=$('#geo-results'), err=$('#geo-error'),
+       note=$('#geo-note'), art=$('#geo-art'), formula=$('#geo-formula');
+ let cards='', plain='', error='', noteTxt='', artKind='rectangle', formulaTxt='';
+ const bad=(msg)=>{error=msg;};
+ if(GEO.tool==='shapes'||GEO.tool==='solids'){
+  const isShape=GEO.tool==='shapes', kind=isShape?GEO.shape:GEO.solid;
+  artKind=kind; formulaTxt=gT('formulas')[kind]; noteTxt=gT('notes')[kind]||'';
+  const defs=(isShape?GEO_SHAPE_FIELDS:GEO_SOLID_FIELDS)[kind];
+  const r=isShape?CalcolatorePure.planeShape(kind,geoDims(kind,defs))
+                 :CalcolatorePure.solidVolume(kind,geoDims(kind,defs));
+  if(!r.ok) bad(r.error==='triangle'?gT('errTriangle'):gT('errInvalid'));
+  else if(isShape){
+   const name=gT('shapes')[kind];
+   cards+=geoResultCard(gT('area'),`${fmt(r.area)} ${u}²`,geoAlt(r.area,u,2).replace(/^ = /,''));
+   plain=`${name}: ${gT('area')} ${fmt(r.area)} ${u}²`;
+   if(r.perimeter!==null&&r.perimeter!==undefined){
+    const lbl=kind==='circle'?gT('circumference'):gT('perimeter');
+    cards+=geoResultCard(lbl,`${fmt(r.perimeter)} ${u}`,'');
+    plain+=`, ${lbl.toLowerCase()} ${fmt(r.perimeter)} ${u}`;
+   }
+  } else {
+   const name=gT('solids')[kind];
+   cards+=geoResultCard(gT('volume'),`${fmt(r.volume)} ${u}³`,geoAlt(r.volume,u,3).replace(/^ = /,''));
+   plain=`${name}: ${gT('volume')} ${fmt(r.volume)} ${u}³`;
+   if(r.surface){cards+=geoResultCard(gT('surface'),`${fmt(r.surface)} ${u}²`,geoAlt(r.surface,u,2).replace(/^ = /,''));
+    plain+=`, ${gT('surface').toLowerCase()} ${fmt(r.surface)} ${u}²`;}
+  }
+ } else if(GEO.tool==='pyth'){
+  artKind='pyth'; formulaTxt=gT('pythFormula'); noteTxt=gT('pythIntro');
+  const sides={};['a','b','c'].forEach(k=>{const raw=GEO.pyth[k];sides[k]=String(raw).trim()===''?undefined:parse(raw);});
+  const r=CalcolatorePure.pythagoras(sides);
+  if(!r.ok) bad(r.error==='leg'?gT('errPythLeg'):gT('errPythCount'));
+  else{
+   const lbl={a:gT('pythA'),b:gT('pythB'),c:gT('pythC')}[r.found];
+   cards+=geoResultCard(`${gT('pythFound')}: ${lbl}`,`${fmt(r[r.found])} ${u}`,'');
+   cards+=geoResultCard(gT('pythArea'),`${fmt(r.area)} ${u}²`,geoAlt(r.area,u,2).replace(/^ = /,''));
+   cards+=geoResultCard(gT('perimeter'),`${fmt(r.perimeter)} ${u}`,'');
+   plain=`${lbl} = ${fmt(r[r.found])} ${u}, ${gT('pythArea').toLowerCase()} ${fmt(r.area)} ${u}²`;
+  }
+ } else {
+  artKind='slope'; formulaTxt=gT('slopeFormula'); noteTxt=gT('slopeIntro');
+  if(GEO.slopeMode==='convert'){
+   const pct=parse(GEO.slope.pctIn), deg=parse(GEO.slope.degIn);
+   const d1=CalcolatorePure.percentToDegrees(pct), p2=CalcolatorePure.degreesToPercent(deg);
+   if(!isFinite(d1)||!isFinite(p2)) bad(gT('errDegrees'));
+   else{
+    cards+=geoResultCard(`${fmt(pct)}% ${gT('pctToDeg')}`,`${fmt(d1)}°`,'');
+    cards+=geoResultCard(`${fmt(deg)}° ${gT('degToPct')}`,`${fmt(p2)}%`,'');
+    plain=`${fmt(pct)}% = ${fmt(d1)}°, ${fmt(deg)}° = ${fmt(p2)}%`;
+   }
+  } else {
+   const run=parse(GEO.slope.run);
+   const r=GEO.slopeMode==='rise'
+     ?CalcolatorePure.slopeFromRiseRun(parse(GEO.slope.rise),run)
+     :CalcolatorePure.slopeFromPercent(parse(GEO.slope.percent),run);
+   if(!r.ok) bad(gT('errSlope'));
+   else{
+    cards+=geoResultCard(gT('slopeResult'),`${fmt(r.percent)}%`,
+      r.oneIn?`${gT('oneIn')} ${fmt(r.oneIn)}`:'');
+    cards+=geoResultCard(gT('slopeDegrees'),`${fmt(r.degrees)}°`,'');
+    if(GEO.slopeMode==='percent') cards+=geoResultCard(gT('slopeRise'),`${fmt(r.rise)} ${u}`,'');
+    const sentence=r.percent===0?gT('slopeFlat')
+      :(r.percent>0?gT('slopeSentence'):gT('slopeDown'))(fmt(Math.abs(r.percent)),`${fmt(Math.abs(r.rise))} ${u}`,`${fmt(r.run)} ${u}`);
+    noteTxt=gT('slopeIntro')+' '+sentence;
+    plain=`${gT('slopeResult')} ${fmt(r.percent)}% = ${fmt(r.degrees)}°`;
+   }
+  }
+ }
+ art.innerHTML=geoSvg(artKind);
+ formula.textContent=formulaTxt;
+ note.textContent=noteTxt; note.closest('section').hidden=!noteTxt;
+ err.hidden=!error; err.textContent=error;
+ out.innerHTML=error?'':cards;
+ const copyBtn=$('#geo-copy');
+ copyBtn.textContent=gT('copy'); copyBtn.disabled=!!error||!plain;
+ copyBtn.dataset.plain=plain;
+ geoSave();
+}
+function initGeo(){
+ $('#geo-seg').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tool]'); if(!b)return;
+  GEO.tool=b.dataset.tool; renderGeo();});
+ $('#geo-chips').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-geo-kind]'); if(!b)return;
+  if(GEO.tool==='shapes') GEO.shape=b.dataset.geoKind; else GEO.solid=b.dataset.geoKind;
+  renderGeo();});
+ $('#geo-unit').addEventListener('change',e=>{GEO.unit=e.target.value;computeGeo();});
+ $('#geo-fields').addEventListener('input',e=>{
+  const id=e.target.dataset.geoField; if(!id)return;
+  if(id.startsWith('pyth_')) GEO.pyth[id.slice(5)]=e.target.value;
+  else if(id.startsWith('slope_')) GEO.slope[id.slice(6)]=e.target.value;
+  else GEO.vals[id]=e.target.value;
+  computeGeo();});
+ $('#geo-fields').addEventListener('change',e=>{
+  if(e.target.id==='geo-slope-mode'){GEO.slopeMode=e.target.value;renderGeo();}});
+ $('#geo-copy').addEventListener('click',e=>copyText(e.currentTarget.dataset.plain||'',$('#geo-copy-status')));
+}
+
 let curOpened=false;
 function setMode(m){
   MODE=m;
   haptic(15);
   try{localStorage.setItem('convertitore-mode',m);}catch(e){}
   if(m==='units') initUnits();
-  ['units','cur','scale','graph','static'].forEach(k=>{document.querySelector('#mode-'+k).hidden=(k!==m);});
+  ['units','cur','scale','geo','graph','static'].forEach(k=>{document.querySelector('#mode-'+k).hidden=(k!==m);});
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
   if(m==='cur'){curOpened=true;renderCur();refreshRates(false);}
   if(m==='scale') renderScale();
+  if(m==='geo') renderGeo();
+  const activeTab=document.querySelector('#tabs button[data-mode="'+m+'"]'); if(activeTab){const tabsEl=document.querySelector('#tabs'); tabsEl.scrollTo({left:Math.max(0,activeTab.offsetLeft-(tabsEl.clientWidth-activeTab.clientWidth)/2),behavior:'smooth'});}
   if(m==='graph') loadGraph().then(()=>{if(typeof drawGraph==='function')requestAnimationFrame(()=>drawGraph(true));}).catch(()=>{});
   if(m==='static') loadStatic().then(()=>{if(typeof calculateStatic==='function')requestAnimationFrame(()=>calculateStatic());}).catch(()=>{});
 }
@@ -1768,7 +2059,8 @@ function loadExtras(){
   try{const c=JSON.parse(localStorage.getItem('convertitore-cur')||'null');if(c&&typeof c.a==='string'&&RATES.rates[c.f]&&RATES.rates[c.t])C=c;}catch(e){}
   try{const pairs=JSON.parse(localStorage.getItem('convertitore-cur-pairs')||'null');if(pairs){CUR_PAIRS.favorites=Array.isArray(pairs.favorites)?pairs.favorites.filter(k=>/^[A-Z]{3,4}:[A-Z]{3,4}$/.test(k)).slice(0,12):[];CUR_PAIRS.recent=Array.isArray(pairs.recent)?pairs.recent.filter(k=>/^[A-Z]{3,4}:[A-Z]{3,4}$/.test(k)).slice(0,5):[];}}catch(e){}
   try{const sc=JSON.parse(localStorage.getItem('convertitore-scale')||'null');if(sc&&sc.m&&sc.v!==undefined&&sc.su&&sc.ru)SCS=Object.assign(SCS,sc);}catch(e){}
-  try{const mo=localStorage.getItem('convertitore-mode');if(mo==='units'||mo==='cur'||mo==='scale'||mo==='graph'||mo==='static')MODE=mo;}catch(e){}
+  try{const g=JSON.parse(localStorage.getItem('convertitore-geo')||'null');if(g&&typeof g==='object'){if(['shapes','pyth','slope','solids'].includes(g.tool))GEO.tool=g.tool;if(GEO_SHAPE_FIELDS[g.shape])GEO.shape=g.shape;if(GEO_SOLID_FIELDS[g.solid])GEO.solid=g.solid;if(['mm','cm','m'].includes(g.unit))GEO.unit=g.unit;if(g.vals&&typeof g.vals==='object')GEO.vals=g.vals;if(g.pyth)GEO.pyth=Object.assign(GEO.pyth,g.pyth);if(['rise','percent','convert'].includes(g.slopeMode))GEO.slopeMode=g.slopeMode;if(g.slope)GEO.slope=Object.assign(GEO.slope,g.slope);}}catch(e){}
+  try{const mo=localStorage.getItem('convertitore-mode');if(mo==='units'||mo==='cur'||mo==='scale'||mo==='geo'||mo==='graph'||mo==='static')MODE=mo;}catch(e){}
 }
 const SUN_I=`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/></svg>`;
 const MOON_I=`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/></svg>`;
@@ -1837,7 +2129,7 @@ function pulseSelection(el){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[aria-pressed],button[aria-current]');
   if(!b)return;
-  const group=b.closest('#tabs,#cats,.lang,#sseg,.cchips,.rows');
+  const group=b.closest('#tabs,#cats,.lang,#sseg,#geo-seg,.geo-chips,.cchips,.rows');
   requestAnimationFrame(()=>pulseSelection(group?.querySelector('[aria-pressed="true"],[aria-current="true"]')||b));
 });
 document.addEventListener('change',e=>{if(e.target.matches('select'))pulseSelection(e.target);});
@@ -1859,7 +2151,7 @@ function setLang(l){
   try{localStorage.setItem('convertitore-lang',l);}catch(e){}
   applyLang(); applyLang2(); if(typeof graphTranslate==='function')graphTranslate(); if(typeof renderUnitHistory==='function'){unitHistRendered='';renderUnitHistory();}
   if(unitsInitialized){renderCats();renderSelects();update();if(MODE==='units')scheduleUnitExtras();}
-  renderCurSelects(); scFill(); renderCur(); renderScale();
+  renderCurSelects(); scFill(); renderCur(); renderScale(); geoFieldsKey=''; renderGeo();
 }
 document.querySelector('.lang').addEventListener('click',e=>{
   const b=e.target.closest('button[data-l]');
@@ -1903,6 +2195,8 @@ function getShareURL(){
  }else if(MODE==='scale'){
   u.searchParams.set('sm',SCS.m||'d2r');if(SCS.v)u.searchParams.set('v',SCS.v);
   if(SCS.s1)u.searchParams.set('s1',SCS.s1);if(SCS.s2)u.searchParams.set('s2',SCS.s2);
+ }else if(MODE==='geo'){
+  u.searchParams.set('gt',GEO.tool);u.searchParams.set('gs',GEO.tool==='solids'?GEO.solid:GEO.shape);
  }else if(MODE==='graph'){
   const fn=document.querySelector('#g-fn')?.value;if(fn)u.searchParams.set('fn',fn);
   const xmin=document.querySelector('#g-xmin')?.value;if(xmin)u.searchParams.set('xmin',xmin);
@@ -1917,11 +2211,15 @@ function applyURLParams(){
  try{
   const p=new URLSearchParams(window.location.search),m=p.get('m');
   if(!m)return;
-  if(['units','cur','scale','graph','static'].includes(m))MODE=m;
+  if(['units','cur','scale','geo','graph','static'].includes(m))MODE=m;
   if(m==='units'){
    const ci=p.has('cat')?CATS.findIndex(c=>c.name===p.get('cat')):S.ci;
    if(ci>=0&&ci<CATS.length){const cat=CATS[ci],fi=p.has('sf')?Number(p.get('sf')):cat.def[0],ti=p.has('st')?Number(p.get('st')):cat.def[1];setCat(ci,Number.isInteger(fi)&&cat.units[fi]?fi:cat.def[0],Number.isInteger(ti)&&cat.units[ti]?ti:cat.def[1]);}
    if(p.has('v')){S.v=p.get('v');const input=document.querySelector('#v');if(input)input.value=S.v;update();}
+  }else if(m==='geo'){
+   if(['shapes','pyth','slope','solids'].includes(p.get('gt')))GEO.tool=p.get('gt');
+   if(GEO_SHAPE_FIELDS[p.get('gs')])GEO.shape=p.get('gs');
+   if(GEO_SOLID_FIELDS[p.get('gs')])GEO.solid=p.get('gs');
   }else if(m==='graph'){
    if(p.has('fn'))document.querySelector('#g-fn').value=p.get('fn');
    if(p.has('xmin'))document.querySelector('#g-xmin').value=p.get('xmin');
@@ -1974,6 +2272,7 @@ function initSpotlight(){
    {title:LANG==='en'?'Unit converter':'Convertitore unità',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('units')},
    {title:LANG==='en'?'Currency converter':'Convertitore valute',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('cur')},
    {title:LANG==='en'?'Drawing scales':'Scale di disegno',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('scale')},
+   {title:LANG==='en'?'Geometry and slopes':'Geometria e pendenze',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('geo')},
    {title:LANG==='en'?'Function study & graphs':'Studio di funzione e grafici',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('graph')},
    {title:LANG==='en'?'Beam structural analysis':'Calcoli statici travi',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('static')}
   ];
@@ -2036,6 +2335,7 @@ applyURLParams();
 calcLoad();
 if(SCS.v==='3.2'&&L0==='it') SCS.v='3,2';
 setLang(L0);
+initGeo();
 setMode(MODE);
 initSpotlight();
 document.addEventListener('visibilitychange',()=>{if(curOpened&&document.visibilityState==='visible')refreshRates(false);});

@@ -123,8 +123,137 @@ const CalcolatorePure = (() => {
     };
   };
 
+
+  /* --- Geometria e pendenze ---
+     Tutte le misure in ingresso usano la stessa unità: area e volume
+     escono in quella unità al quadrato / al cubo. Errori come codici,
+     così l'interfaccia li traduce in messaggi semplici. */
+  const pos = (x) => Number.isFinite(x) && x > 0;
+  const optPos = (x) => x === undefined || x === null || x === '' || pos(x);
+  const triangleOk = (a, b, c) => pos(a) && pos(b) && pos(c) &&
+    a + b > c && a + c > b && b + c > a;
+
+  /* Figure piane: area e, quando i dati bastano, perimetro.
+     dims: square{side} rectangle{width,height}
+     triangle{base,height,sideA,sideB,sideC} circle{radius|diameter}
+     trapezoid{baseMajor,baseMinor,height,legA,legB}
+     parallelogram{base,height,side} */
+  const planeShape = (shape, dims) => {
+    const d = dims || {};
+    switch (shape) {
+      case 'square':
+        if (!pos(d.side)) return { ok: false, error: 'invalid' };
+        return { ok: true, area: d.side * d.side, perimeter: 4 * d.side };
+      case 'rectangle':
+        if (!pos(d.width) || !pos(d.height)) return { ok: false, error: 'invalid' };
+        return { ok: true, area: d.width * d.height, perimeter: 2 * (d.width + d.height) };
+      case 'triangle': {
+        if (!pos(d.base) || !pos(d.height)) return { ok: false, error: 'invalid' };
+        const sides = [d.sideA, d.sideB, d.sideC];
+        const given = sides.filter((s) => s !== undefined && s !== null && s !== '').length;
+        let perimeter = null;
+        if (given === 3) {
+          if (!triangleOk(d.sideA, d.sideB, d.sideC)) return { ok: false, error: 'triangle' };
+          perimeter = d.sideA + d.sideB + d.sideC;
+        } else if (given > 0 && !sides.every(optPos)) {
+          return { ok: false, error: 'invalid' };
+        }
+        return { ok: true, area: d.base * d.height / 2, perimeter };
+      }
+      case 'circle': {
+        const r = pos(d.radius) ? d.radius : (pos(d.diameter) ? d.diameter / 2 : NaN);
+        if (!pos(r)) return { ok: false, error: 'invalid' };
+        return { ok: true, area: Math.PI * r * r, perimeter: 2 * Math.PI * r, radius: r, diameter: 2 * r };
+      }
+      case 'trapezoid': {
+        if (!pos(d.baseMajor) || !pos(d.baseMinor) || !pos(d.height)) return { ok: false, error: 'invalid' };
+        const legs = [d.legA, d.legB];
+        const given = legs.filter((s) => s !== undefined && s !== null && s !== '').length;
+        let perimeter = null;
+        if (given === 2) {
+          if (!pos(d.legA) || !pos(d.legB)) return { ok: false, error: 'invalid' };
+          perimeter = d.baseMajor + d.baseMinor + d.legA + d.legB;
+        } else if (given > 0 && !legs.every(optPos)) {
+          return { ok: false, error: 'invalid' };
+        }
+        return { ok: true, area: (d.baseMajor + d.baseMinor) * d.height / 2, perimeter };
+      }
+      case 'parallelogram': {
+        if (!pos(d.base) || !pos(d.height)) return { ok: false, error: 'invalid' };
+        if (!optPos(d.side)) return { ok: false, error: 'invalid' };
+        const perimeter = pos(d.side) ? 2 * (d.base + d.side) : null;
+        return { ok: true, area: d.base * d.height, perimeter };
+      }
+      default:
+        return { ok: false, error: 'invalid' };
+    }
+  };
+
+  /* Solidi: box{length,width,height} cylinder{radius|diameter,height}
+     prism{base,height,length} (prisma a base triangolare). */
+  const solidVolume = (solid, dims) => {
+    const d = dims || {};
+    switch (solid) {
+      case 'box':
+        if (!pos(d.length) || !pos(d.width) || !pos(d.height)) return { ok: false, error: 'invalid' };
+        return { ok: true, volume: d.length * d.width * d.height,
+          surface: 2 * (d.length * d.width + d.length * d.height + d.width * d.height) };
+      case 'cylinder': {
+        const r = pos(d.radius) ? d.radius : (pos(d.diameter) ? d.diameter / 2 : NaN);
+        if (!pos(r) || !pos(d.height)) return { ok: false, error: 'invalid' };
+        return { ok: true, volume: Math.PI * r * r * d.height,
+          surface: 2 * Math.PI * r * (r + d.height), radius: r, diameter: 2 * r };
+      }
+      case 'prism':
+        if (!pos(d.base) || !pos(d.height) || !pos(d.length)) return { ok: false, error: 'invalid' };
+        return { ok: true, volume: d.base * d.height / 2 * d.length, surface: null };
+      default:
+        return { ok: false, error: 'invalid' };
+    }
+  };
+
+  /* Pitagora: esattamente due lati noti tra cateti a, b e ipotenusa c.
+     Restituisce tutti e tre i lati e quale è stato calcolato. */
+  const pythagoras = (sides) => {
+    const s = sides || {};
+    const known = ['a', 'b', 'c'].filter((k) => pos(s[k]));
+    const given = ['a', 'b', 'c'].filter((k) => s[k] !== undefined && s[k] !== null && s[k] !== '');
+    if (given.length !== 2 || known.length !== 2) return { ok: false, error: 'invalid' };
+    let { a, b, c } = s, found;
+    if (!pos(c)) { c = Math.hypot(a, b); found = 'c'; }
+    else if (!pos(a)) {
+      if (b >= c) return { ok: false, error: 'leg' };
+      a = Math.sqrt(c * c - b * b); found = 'a';
+    } else {
+      if (a >= c) return { ok: false, error: 'leg' };
+      b = Math.sqrt(c * c - a * a); found = 'b';
+    }
+    return { ok: true, a, b, c, found, area: a * b / 2, perimeter: a + b + c };
+  };
+
+  /* Pendenze: rise = dislivello (può essere negativo in discesa),
+     run = distanza orizzontale, sempre più grande di zero. */
+  const slopeFromRiseRun = (rise, run) => {
+    if (!Number.isFinite(rise) || !pos(run)) return { ok: false, error: 'invalid' };
+    const ratio = rise / run;
+    return { ok: true, rise, run, ratio, percent: ratio * 100,
+      degrees: Math.atan(ratio) * 180 / Math.PI,
+      oneIn: ratio === 0 ? null : 1 / Math.abs(ratio) };
+  };
+  const slopeFromPercent = (percent, run) => {
+    if (!Number.isFinite(percent) || !pos(run)) return { ok: false, error: 'invalid' };
+    return slopeFromRiseRun(percent / 100 * run, run);
+  };
+  const percentToDegrees = (percent) =>
+    Number.isFinite(percent) ? Math.atan(percent / 100) * 180 / Math.PI : NaN;
+  const degreesToPercent = (degrees) =>
+    (Number.isFinite(degrees) && Math.abs(degrees) < 90)
+      ? Math.tan(degrees * Math.PI / 180) * 100 : NaN;
+
   return { toBase, fromBase, convertUnits, TEMP_UNITS, convertCurrency, parseRatesResponse, formatRate,
-    PAPER_SIZES, PAPER_ORDER, STANDARD_SCALES, toMm, fitOnSheet };
+    PAPER_SIZES, PAPER_ORDER, STANDARD_SCALES, toMm, fitOnSheet,
+    planeShape, solidVolume, pythagoras, slopeFromRiseRun, slopeFromPercent,
+    percentToDegrees, degreesToPercent };
 })();
 if (typeof window !== 'undefined') window.CalcolatorePure = CalcolatorePure;
 if (typeof module !== 'undefined' && module.exports) module.exports = CalcolatorePure;

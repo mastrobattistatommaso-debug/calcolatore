@@ -23,13 +23,13 @@ var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',
 <meta name="apple-mobile-web-app-title" content="Calcolatore">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Calcolatore</title>
-<meta name="description" content="Calcolatore: converti unità e valute, calcola scale di disegno, studia funzioni e fai calcoli statici di travi. Gratis, in italiano e offline.">
+<meta name="description" content="Calcolatore: converti unità e valute, calcola scale di disegno e geometria, studia funzioni e fai calcoli statici di travi. Gratis, in italiano e offline.">
 <meta property="og:title" content="Calcolatore">
-<meta property="og:description" content="Unità, valute, scale di disegno, studio di funzione e calcoli statici. Gratis, in italiano e offline.">
+<meta property="og:description" content="Unità, valute, scale di disegno, geometria, studio di funzione e calcoli statici. Gratis, in italiano e offline.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Calcolatore">
-<meta name="twitter:description" content="Unità, valute, scale di disegno, studio di funzione e calcoli statici. Gratis, in italiano e offline.">
+<meta name="twitter:description" content="Unità, valute, scale di disegno, geometria, studio di funzione e calcoli statici. Gratis, in italiano e offline.">
 <link rel="stylesheet" href="./styles.css">
 
 </head>
@@ -55,7 +55,7 @@ var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',
     </div>
   </header>
 
-  <div class="tabs" id="tabs" role="group" aria-label="Sezioni"><button type="button" data-mode="units" aria-pressed="true">Unità</button><button type="button" data-mode="cur" aria-pressed="false">Valute</button><button type="button" data-mode="scale" aria-pressed="false">Scale di disegno</button><button type="button" data-mode="graph" aria-pressed="false">Studio di funzione</button><button type="button" data-mode="static" aria-pressed="false" id="tabs-static">Calcoli statici</button></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Sezioni"><button type="button" data-mode="units" aria-pressed="true">Unità</button><button type="button" data-mode="cur" aria-pressed="false">Valute</button><button type="button" data-mode="scale" aria-pressed="false">Scale di disegno</button><button type="button" data-mode="geo" aria-pressed="false">Geometria</button><button type="button" data-mode="graph" aria-pressed="false">Studio di funzione</button><button type="button" data-mode="static" aria-pressed="false" id="tabs-static">Calcoli statici</button></div>
 
   <div id="mode-units" class="mode">
   <div class="search">
@@ -199,6 +199,30 @@ var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <div id="mode-geo" class="mode" hidden>
+    <section class="explain geo-intro"><h2 id="geo-title">Geometria e pendenze</h2><p id="geo-intro" class="note"></p></section>
+    <div class="seg" id="geo-seg" role="group" aria-label="Geometria e pendenze">
+      <button type="button" data-tool="shapes"><strong></strong><small></small></button>
+      <button type="button" data-tool="pyth"><strong></strong><small></small></button>
+      <button type="button" data-tool="slope"><strong></strong><small></small></button>
+      <button type="button" data-tool="solids"><strong></strong><small></small></button>
+    </div>
+    <div class="geo-columns">
+      <section class="conv geo-card" aria-label="Geometria">
+        <div id="geo-chips" class="geo-chips" role="group" aria-label="Figura"></div>
+        <div class="field geo-field"><label for="geo-unit" id="geo-unit-label">Unità delle misure</label><select id="geo-unit"></select></div>
+        <div id="geo-fields"></div>
+        <p id="geo-error" class="geo-error" role="alert" hidden></p>
+        <div id="geo-results" class="geo-results" aria-live="polite"></div>
+        <div class="meta"><button id="geo-copy" type="button">Copia risultato</button><span id="geo-copy-status" role="status"></span></div>
+      </section>
+      <div class="geo-side">
+        <section class="explain geo-art-card"><div id="geo-art"></div><p id="geo-formula" class="geo-formula"></p></section>
+        <section class="explain"><p id="geo-note" class="note" style="margin:0"></p></section>
+      </div>
     </div>
   </div>
 

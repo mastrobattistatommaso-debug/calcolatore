@@ -1744,3 +1744,54 @@ details.how>summary,.stat-formula-card>summary{min-height:44px;display:flex;alig
   .s-fit-facts{grid-template-columns:minmax(0,1fr)}
   #s-fit-apply{width:100%;min-height:48px}
 }
+
+/* --- Geometria e pendenze + navigazione a 6 voci --- */
+.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;min-height:44px;white-space:nowrap}
+@media(min-width:900px){.tabs{max-width:56rem}}
+@media(max-width:600px){.tabs button{min-height:44px;padding:.45rem .8rem;font-size:.92rem}}
+.geo-intro{margin-top:.2rem}
+#geo-seg button small{display:block;color:var(--muted);font-weight:550;margin-top:.15rem}
+.geo-columns{display:grid;gap:1rem}
+@media(min-width:900px){.geo-columns{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}}
+.geo-card{padding:1rem 1.1rem}
+.geo-chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.9rem}
+.geo-chips[hidden]{display:none}
+.geo-chips button{min-height:44px;padding:.5rem .85rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-weight:650;cursor:pointer}
+.geo-chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.geo-field{padding:.65rem 0}
+.geo-field + .geo-field{border-top:1px solid var(--line)}
+.geo-field label{display:block;margin-bottom:.3rem;font-size:.83rem;font-weight:700;letter-spacing:.045em;text-transform:uppercase;color:var(--muted)}
+.geo-opt{text-transform:none;letter-spacing:0;font-weight:550}
+.geo-in{width:100%;box-sizing:border-box;padding:.1rem 0 .35rem;border:0;border-bottom:2px solid color-mix(in srgb,var(--line) 70%,var(--accent));background:transparent;color:var(--ink);font-size:clamp(1.7rem,7vw,2.4rem);font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.geo-in:focus,.geo-in:focus-visible{outline:none;border-bottom-color:var(--accent)}
+.geo-field select{width:100%;box-sizing:border-box}
+.geo-error{margin:.8rem 0 0;padding:.7rem .9rem;border:1px solid color-mix(in srgb,#D70015 35%,var(--line));border-radius:12px;background:color-mix(in srgb,#D70015 7%,var(--surface));line-height:1.5}
+.geo-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.7rem;margin-top:1rem}
+.geo-results:empty{display:none}
+.geo-result{padding:.85rem .95rem;border:1px solid color-mix(in srgb,var(--accent) 16%,var(--line));border-radius:15px;background:var(--accent-soft)}
+.geo-result span{display:block;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.geo-result output{display:block;margin-top:.2rem;font-size:clamp(1.45rem,6vw,2rem);font-weight:760;letter-spacing:-.04em;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.geo-result small{display:block;margin-top:.2rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.geo-art-card{margin-top:0}
+.geo-shape{display:block;width:100%;height:auto}
+.geo-fill{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3;stroke-linejoin:round}
+.geo-soft{fill:color-mix(in srgb,var(--accent-soft) 55%,var(--surface));stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round}
+.geo-line{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.geo-dash{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-dasharray:5 6;stroke-linecap:round}
+.geo-dot{fill:var(--accent)}
+.geo-dim{fill:var(--muted);font:650 13px system-ui,sans-serif}
+.geo-formula{margin:.6rem 0 0;font-weight:700;line-height:1.5}
+
+#geo-seg button{flex:1 1 40%}
+@media(min-width:700px){#geo-seg button{flex:1 1 0}}
+/* 6 sezioni: su mobile griglia 3x2 leggibile, su PC una riga sola. */
+@media(max-width:899px){
+  #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;overflow:visible}
+  #tabs button{grid-column:auto!important;min-height:44px;padding:.45rem .25rem;font-size:.84rem;white-space:normal}
+}
+@media(min-width:900px){
+  #tabs{display:flex;flex-wrap:nowrap;max-width:56rem}
+  #tabs button{flex:1 1 0;white-space:nowrap}
+}
