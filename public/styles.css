@@ -2011,3 +2011,16 @@ body{background-attachment:scroll}
   #geo-seg{max-width:none}
   .geo-columns{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:2.25rem}
 }
+
+/* v2.3.3 prestazioni: i blocchi sotto la piega non vengono disegnati
+   finché non si avvicinano allo schermo (content-visibility); la misura
+   reale viene ricordata dopo il primo disegno, niente salti di scroll.
+   Vetro mobile leggermente più economico (blur 10->8px, quasi identico
+   a occhio, meno lavoro per la GPU durante lo scroll su iPhone). */
+#scene,#info,#exper,#fx,#usteps,#csteps,.stat-card,.explain,.scale-result-card{
+  content-visibility:auto;contain-intrinsic-size:auto 320px}
+@media(max-width:760px){
+  #tabs{-webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3)}
+  .hdr-btn,.themebtn,.lang,.seg,.stat-case-tabs,.search input,.flt{
+    -webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3)}
+}

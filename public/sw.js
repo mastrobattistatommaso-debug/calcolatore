@@ -8,7 +8,7 @@ const CACHE = 'calcolatore-v' + (typeof APP_VERSION !== 'undefined' ? APP_VERSIO
 const SHELL = [
   'index.html', 'styles.css', 'version.js', 'app.js',
   'lib/pure.js', 'lib/static-core.js',
-  'graph.js', 'static-analysis.js',
+  'graph.js', 'static-analysis.js', 'data.js',
   'manifest.webmanifest',
   'apple-touch-icon-v221.png', 'favicon.ico',
   'icons/icon-192.png', 'icons/icon-512.png',
