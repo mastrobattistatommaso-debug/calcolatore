@@ -250,10 +250,123 @@ const CalcolatorePure = (() => {
     (Number.isFinite(degrees) && Math.abs(degrees) < 90)
       ? Math.tan(degrees * Math.PI / 180) * 100 : NaN;
 
+  /* --- Cantiere e rilievo ---
+     Coordinate planimetriche in metri: X verso Est, Y verso Nord,
+     Z quota. Azimut topografico: gradi dal Nord in senso orario
+     (Nord 0°, Est 90°, Sud 180°, Ovest 270°), quindi atan2(ΔX, ΔY). */
+  const fin = (x) => Number.isFinite(x);
+  const surveyPoints = (a, b) => {
+    if (!a || !b || ![a.x, a.y, a.z, b.x, b.y, b.z].every(fin)) {
+      return { ok: false, error: 'invalid' };
+    }
+    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    const plan = Math.hypot(dx, dy);
+    if (!(plan > 0)) return { ok: false, error: 'samePoint', dx, dy, dz, plan };
+    const slopeDist = Math.hypot(plan, dz);
+    if (!fin(slopeDist)) return { ok: false, error: 'tooLarge' };
+    let azimuth = Math.atan2(dx, dy) * 180 / Math.PI;
+    if (azimuth < 0) azimuth += 360;
+    return { ok: true, dx, dy, dz, plan, slopeDist,
+      percent: dz / plan * 100,
+      degrees: Math.atan2(dz, plan) * 180 / Math.PI,
+      azimuth };
+  };
+
+  /* Area di un poligono da coordinate (formula di Gauss / shoelace).
+     Punti in ordine lungo il perimetro; la chiusura è automatica e un
+     eventuale ultimo punto uguale al primo viene ignorato. */
+  const polygonArea = (points) => {
+    if (!Array.isArray(points)) return { ok: false, error: 'invalid' };
+    const pts = points.slice();
+    if (pts.length > 1) {
+      const f = pts[0], l = pts[pts.length - 1];
+      if (f && l && f.x === l.x && f.y === l.y) pts.pop();
+    }
+    if (pts.length < 3 || !pts.every((p) => p && fin(p.x) && fin(p.y))) {
+      return { ok: false, error: 'invalid' };
+    }
+    let twice = 0, perimeter = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      twice += p.x * q.y - q.x * p.y;
+      perimeter += Math.hypot(q.x - p.x, q.y - p.y);
+    }
+    const area = Math.abs(twice) / 2;
+    if (!fin(area) || !fin(perimeter)) return { ok: false, error: 'tooLarge' };
+    if (!(area > 0)) return { ok: false, error: 'degenerate', perimeter, count: pts.length };
+    return { ok: true, area, perimeter, count: pts.length, signedArea: twice / 2 };
+  };
+
+  /* Scavo a pianta rettangolare con scarpa su tutti i lati.
+     length/width = dimensioni del fondo, depth = profondità,
+     slope = allargamento orizzontale per 1 di profondità (0 = pareti
+     verticali). In alto ogni lato cresce di 2·slope·depth. Volume con
+     la formula del prismatoide V = h/6·(A_fondo + A_alto + 4·A_metà),
+     esatta perché le dimensioni variano linearmente con la quota. */
+  const excavationVolume = (o) => {
+    const d = o || {};
+    if (!pos(d.length) || !pos(d.width) || !pos(d.depth) ||
+        !fin(d.slope) || d.slope < 0) return { ok: false, error: 'invalid' };
+    const grow = d.slope * d.depth;
+    const topLength = d.length + 2 * grow, topWidth = d.width + 2 * grow;
+    const bottomArea = d.length * d.width, topArea = topLength * topWidth;
+    const midArea = (d.length + grow) * (d.width + grow);
+    const volume = d.depth / 6 * (bottomArea + topArea + 4 * midArea);
+    if (!fin(volume) || !fin(topArea)) return { ok: false, error: 'tooLarge' };
+    return { ok: true, volume, bottomArea, topArea, topLength, topWidth };
+  };
+
+  /* Quantità materiali con sfrido percentuale.
+     mode: concrete{length,width,thickness}
+           masonry{length,height,thickness,openings}
+           plaster{length,height,openings}
+           tiles{length,height,openings,tileWidthCm,tileHeightCm}
+     openings = superficie da sottrarre (porte/finestre), in m².
+     Restituisce quantità netta e con sfrido; per le piastrelle anche
+     il numero intero di piastrelle (arrotondato per eccesso). */
+  const materialQuantity = (mode, o) => {
+    const d = o || {};
+    const waste = d.waste === undefined ? 0 : d.waste;
+    const openings = d.openings === undefined ? 0 : d.openings;
+    if (!fin(waste) || waste < 0 || waste > 200 ||
+        !fin(openings) || openings < 0) return { ok: false, error: 'invalid' };
+    const factor = 1 + waste / 100;
+    let net, unit, extra = {};
+    if (mode === 'concrete') {
+      if (!pos(d.length) || !pos(d.width) || !pos(d.thickness)) return { ok: false, error: 'invalid' };
+      net = d.length * d.width * d.thickness; unit = 'm3';
+      extra = { area: d.length * d.width };
+    } else if (mode === 'masonry' || mode === 'plaster' || mode === 'tiles') {
+      if (!pos(d.length) || !pos(d.height)) return { ok: false, error: 'invalid' };
+      const gross = d.length * d.height;
+      net = gross - openings;
+      if (!(net > 0)) return { ok: false, error: 'openings', gross };
+      unit = 'm2'; extra = { gross };
+      if (mode === 'masonry') {
+        if (!pos(d.thickness)) return { ok: false, error: 'invalid' };
+        extra.volume = net * d.thickness;
+        extra.volumeWithWaste = extra.volume * factor;
+      }
+      if (mode === 'tiles') {
+        if (!pos(d.tileWidthCm) || !pos(d.tileHeightCm)) return { ok: false, error: 'invalid' };
+        const tileArea = d.tileWidthCm / 100 * (d.tileHeightCm / 100);
+        extra.tileArea = tileArea;
+        /* Epsilon: 12,6 / 0,36 = 35 esatto, ma in virgola mobile
+           diventa 35,00000000000001 e il ceil darebbe 36 piastrelle. */
+        extra.tilesNet = Math.ceil(net / tileArea - 1e-9);
+        extra.tiles = Math.ceil(net * factor / tileArea - 1e-9);
+      }
+    } else return { ok: false, error: 'invalid' };
+    const withWaste = net * factor;
+    if (!fin(net) || !fin(withWaste)) return { ok: false, error: 'tooLarge' };
+    return { ok: true, mode, net, withWaste, waste, unit, ...extra };
+  };
+
   return { toBase, fromBase, convertUnits, TEMP_UNITS, convertCurrency, parseRatesResponse, formatRate,
     PAPER_SIZES, PAPER_ORDER, STANDARD_SCALES, toMm, fitOnSheet,
     planeShape, solidVolume, pythagoras, slopeFromRiseRun, slopeFromPercent,
-    percentToDegrees, degreesToPercent };
+    percentToDegrees, degreesToPercent,
+    surveyPoints, polygonArea, excavationVolume, materialQuantity };
 })();
 if (typeof window !== 'undefined') window.CalcolatorePure = CalcolatorePure;
 if (typeof module !== 'undefined' && module.exports) module.exports = CalcolatorePure;

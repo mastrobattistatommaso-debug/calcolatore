@@ -6,7 +6,7 @@ const CACHE = 'calcolatore-v' + (typeof APP_VERSION !== 'undefined' ? APP_VERSIO
 // App shell: tutto ciò che serve al primo avvio e ai lazy-load (graph.js e
 // static-analysis.js sono pre-cached, così le schede funzionano anche offline).
 const SHELL = [
-  'index.html', 'styles.css', 'version.js', 'app.js',
+  'index.html', 'styles.css', 'version.js', 'app.js', 'pro.js',
   'lib/pure.js', 'lib/static-core.js',
   'graph.js', 'static-analysis.js', 'data.js',
   'manifest.webmanifest',

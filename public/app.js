@@ -648,7 +648,7 @@ let CUR_PAIRS={favorites:[],recent:[]};
 let SCS={m:'d2r',s1:'r:50',s2:'r:100',n1:'50',n2:'100',v:'3.2',su:'cm',ru:'m',calDraw:'6.4',calReal:'3.2',calDrawU:'cm',calRealU:'m',fitW:'20',fitH:'12',fitU:'m',fitPaper:'A3',fitOrient:'auto',fitMargin:'10',fitTitleBlock:'0'};
 let MODE='units';
 const LOC=()=>LANG==='en'?'en-US':'it-IT';
-function esc(t){return String(t).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));}
+function esc(t){return String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
 const CUR_POP=['EUR','USD','GBP','CHF','JPY','CNY','CAD','AUD'];
 const CUR_X={it:{CNH:'Renminbi offshore',FOK:'Corona faroese',KID:'Dollaro di Kiribati',TVD:'Dollaro di Tuvalu',GGP:'Sterlina di Guernsey',IMP:'Sterlina di Man',JEP:'Sterlina di Jersey'},en:{CNH:'Offshore Chinese yuan',FOK:'Faroese króna',KID:'Kiribati dollar',TVD:'Tuvaluan dollar',GGP:'Guernsey pound',IMP:'Manx pound',JEP:'Jersey pound'}};
 const CUR_HISTORY={
@@ -1521,9 +1521,9 @@ function applyLang2(){
 /* --- Geometria e pendenze --- */
 const GT={
 it:{tab:'Geometria',title:'Geometria e pendenze',segConvert:'Converti unità',segConvertDesc:"Da un'unità all'altra",segGeo:'Geometria e pendenze',segGeoDesc:'Misure, aree, volumi, Pitagora, rampe',segLabel:'Unità di misura',
- intro:'Conversioni di lunghezza, area, volume e angoli, più aree, perimetri, volumi, Pitagora e pendenze. Scrivi le misure: il risultato si aggiorna da solo.',
- tools:{conv:'Converti misure',shapes:'Figure piane',pyth:'Pitagora',slope:'Pendenze',solids:'Volumi'},
- toolDesc:{conv:'Lunghezza, area, volume, angoli',shapes:'Area e perimetro',pyth:'Trova il lato che manca',slope:'Rampe e tetti',solids:'Solidi comuni'},
+ intro:'Conversioni di lunghezza, area, volume e angoli, più aree, perimetri, volumi, Pitagora, pendenze e strumenti da cantiere e rilievo. Scrivi le misure: il risultato si aggiorna da solo.',
+ tools:{conv:'Converti misure',shapes:'Figure piane',pyth:'Pitagora',slope:'Pendenze',solids:'Volumi',site:'Cantiere e rilievo'},
+ toolDesc:{conv:'Lunghezza, area, volume, angoli',shapes:'Area e perimetro',pyth:'Trova il lato che manca',slope:'Rampe e tetti',solids:'Solidi comuni',site:'Coordinate, scavi, materiali'},
  unit:'Unità delle misure',area:'Area',perimeter:'Perimetro',volume:'Volume',surface:'Superficie totale',
  circumference:'Circonferenza',copy:'Copia risultato',optional:'facoltativo',
  shapes:{square:'Quadrato',rectangle:'Rettangolo',triangle:'Triangolo',circle:'Cerchio',trapezoid:'Trapezio',parallelogram:'Parallelogramma'},
@@ -1565,11 +1565,46 @@ it:{tab:'Geometria',title:'Geometria e pendenze',segConvert:'Converti unità',se
  slopeFormula:'Pendenza % = dislivello ÷ distanza orizzontale × 100. La distanza è quella in piano, non quella lungo la salita.',
  errSlope:'Scrivi una distanza orizzontale più grande di zero. Il dislivello può anche essere negativo, se scendi.',
  errDegrees:'Scrivi un angolo tra −90° e 90°, senza arrivare a 90°: a 90° la salita sarebbe verticale.',
- degToPct:'da gradi a percentuale',pctToDeg:'da percentuale a gradi'},
+ degToPct:'da gradi a percentuale',pctToDeg:'da percentuale a gradi',
+ site:{modes:{points:'Due punti',polygon:'Area da coordinate',excavation:'Scavo',materials:'Materiali'},
+  metres:'Misure in metri. X verso Est, Y verso Nord, Z è la quota.',
+  pointA:'Punto A',pointB:'Punto B',
+  plan:'Distanza in piano',rise:'Dislivello B − A',slopeDist:'Distanza inclinata',
+  azimuth:'Azimut A → B',
+  pointsNote:'L’azimut si misura dal Nord in senso orario: Nord 0°, Est 90°, Sud 180°, Ovest 270°. La pendenza usa la distanza in piano, non quella inclinata.',
+  pointsFormula:'Distanza in piano = √(ΔX² + ΔY²) · Azimut = atan2(ΔX, ΔY) dal Nord in senso orario',
+  errPoints:'Scrivi tutte le coordinate dei due punti, in metri. Possono anche essere negative.',
+  errSamePoint:'I due punti hanno le stesse coordinate X e Y: in piano coincidono, quindi distanza, pendenza e azimut non si possono calcolare.',
+  polyLabel:'Punti del poligono, uno per riga: X Y',
+  polyNote:'Scrivi i punti in ordine lungo il contorno, uno per riga con X e Y separati da spazio. La chiusura dall’ultimo al primo punto è automatica.',
+  polyFormula:'Area con la formula di Gauss (shoelace): metà della somma dei prodotti incrociati delle coordinate',
+  polyCount:'Punti usati',hectares:'ettari',
+  errPoly:'Servono almeno 3 punti validi, uno per riga: X Y, per esempio “20 15”. Controlla le righe scritte male.',
+  errPolyDegenerate:'Questi punti sono allineati o si chiudono su una linea: l’area è zero. Controlla le coordinate e l’ordine dei punti.',
+  excLength:'Lunghezza del fondo (m)',excWidth:'Larghezza del fondo (m)',excDepth:'Profondità (m)',
+  excSlope:'Scarpa: allargamento per lato ogni 1 m di profondità (m)',
+  excTop:'Bocca dello scavo (in alto)',excBottomArea:'Area del fondo',excTopArea:'Area della bocca',
+  excNote:'Ipotesi: scavo a pianta rettangolare, fondo piano e scarpa uguale su tutti i lati. Con scarpa 0 le pareti sono verticali; con 0,5 ogni lato si allarga di mezzo metro per ogni metro di profondità.',
+  excFormula:'Volume = profondità ÷ 6 × (area fondo + area bocca + 4 × area a metà profondità)',
+  errExc:'Scrivi lunghezza, larghezza e profondità più grandi di zero. La scarpa può essere zero, ma non negativa.',
+  matModes:{concrete:'Calcestruzzo',masonry:'Muratura',plaster:'Intonaco',tiles:'Piastrelle'},
+  matKind:'Materiale',matLength:'Lunghezza (m)',matWidth:'Larghezza (m)',matHeight:'Altezza (m)',
+  matThickness:'Spessore (m)',matOpenings:'Da sottrarre: porte e finestre (m²)',
+  matWaste:'Sfrido (%)',tileWidth:'Piastrella: larghezza (cm)',tileHeight:'Piastrella: altezza (cm)',
+  net:'Quantità netta',withWaste:'Con lo sfrido',tilesCount:'Piastrelle da comprare',
+  tilesNet:'senza sfrido',tileArea:'una piastrella',
+  matNote:{concrete:'Volume della soletta o del getto: lunghezza × larghezza × spessore. Lo sfrido copre perdite e irregolarità del fondo.',
+   masonry:'Superficie del muro meno porte e finestre; il volume usa lo spessore scritto. Non conta malta e tagli dei blocchi oltre lo sfrido.',
+   plaster:'Superficie di una faccia del muro, meno porte e finestre. Se intonachi due facce, raddoppia la lunghezza o calcola due volte.',
+   tiles:'Superficie da rivestire meno le aperture. Il numero di piastrelle è arrotondato per eccesso e include lo sfrido; fughe non conteggiate.'},
+  matFormula:'Quantità con sfrido = quantità netta × (1 + sfrido ÷ 100)',
+  errMat:'Scrivi misure più grandi di zero e uno sfrido tra 0% e 200%.',
+  errOpenings:'Le aperture da sottrarre sono più grandi della superficie totale: controlla lunghezza, altezza e aperture.',
+  errTooLarge:'Numeri troppo grandi: il risultato non è più rappresentabile. Controlla le misure.'}},
 en:{tab:'Geometry',title:'Geometry and slopes',segConvert:'Convert units',segConvertDesc:'From one unit to another',segGeo:'Geometry and slopes',segGeoDesc:'Measures, areas, volumes, Pythagoras, ramps',segLabel:'Units of measure',
- intro:'Length, area, volume and angle conversions, plus areas, perimeters, volumes, Pythagoras and slopes. Enter the measurements: the result updates by itself.',
- tools:{conv:'Convert measures',shapes:'Plane shapes',pyth:'Pythagoras',slope:'Slopes',solids:'Volumes'},
- toolDesc:{conv:'Length, area, volume, angles',shapes:'Area and perimeter',pyth:'Find the missing side',slope:'Ramps and roofs',solids:'Common solids'},
+ intro:'Length, area, volume and angle conversions, plus areas, perimeters, volumes, Pythagoras, slopes and site & survey tools. Enter the measurements: the result updates by itself.',
+ tools:{conv:'Convert measures',shapes:'Plane shapes',pyth:'Pythagoras',slope:'Slopes',solids:'Volumes',site:'Site & survey'},
+ toolDesc:{conv:'Length, area, volume, angles',shapes:'Area and perimeter',pyth:'Find the missing side',slope:'Ramps and roofs',solids:'Common solids',site:'Coordinates, excavation, materials'},
  unit:'Unit of the measurements',area:'Area',perimeter:'Perimeter',volume:'Volume',surface:'Total surface',
  circumference:'Circumference',copy:'Copy result',optional:'optional',
  shapes:{square:'Square',rectangle:'Rectangle',triangle:'Triangle',circle:'Circle',trapezoid:'Trapezoid',parallelogram:'Parallelogram'},
@@ -1611,7 +1646,42 @@ en:{tab:'Geometry',title:'Geometry and slopes',segConvert:'Convert units',segCon
  slopeFormula:'Slope % = rise ÷ horizontal distance × 100. The distance is the flat distance, not the distance along the slope.',
  errSlope:'Enter a horizontal distance greater than zero. The rise can also be negative, if you go down.',
  errDegrees:'Enter an angle between −90° and 90°, without reaching 90°: at 90° the slope would be vertical.',
- degToPct:'degrees to percent',pctToDeg:'percent to degrees'}
+ degToPct:'degrees to percent',pctToDeg:'percent to degrees',
+ site:{modes:{points:'Two points',polygon:'Area from coordinates',excavation:'Excavation',materials:'Materials'},
+  metres:'Measurements in metres. X points East, Y points North, Z is the elevation.',
+  pointA:'Point A',pointB:'Point B',
+  plan:'Plan distance',rise:'Rise B − A',slopeDist:'Slope distance',
+  azimuth:'Azimuth A → B',
+  pointsNote:'Azimuth is measured clockwise from North: North 0°, East 90°, South 180°, West 270°. Slope uses the plan distance, not the slope distance.',
+  pointsFormula:'Plan distance = √(ΔX² + ΔY²) · Azimuth = atan2(ΔX, ΔY), clockwise from North',
+  errPoints:'Enter all coordinates of both points, in metres. They can also be negative.',
+  errSamePoint:'The two points share the same X and Y: they coincide in plan, so distance, slope and azimuth cannot be worked out.',
+  polyLabel:'Polygon points, one per line: X Y',
+  polyNote:'Enter the points in order around the boundary, one per line with X and Y separated by a space. Closing back to the first point is automatic.',
+  polyFormula:'Area by the Gauss (shoelace) formula: half the sum of the crossed coordinate products',
+  polyCount:'Points used',hectares:'hectares',
+  errPoly:'At least 3 valid points are needed, one per line: X Y, for example “20 15”. Check any badly written lines.',
+  errPolyDegenerate:'These points are in a line or close onto a line: the area is zero. Check the coordinates and their order.',
+  excLength:'Bottom length (m)',excWidth:'Bottom width (m)',excDepth:'Depth (m)',
+  excSlope:'Side slope: widening per side for each 1 m of depth (m)',
+  excTop:'Excavation mouth (at the top)',excBottomArea:'Bottom area',excTopArea:'Mouth area',
+  excNote:'Assumptions: rectangular plan, flat bottom and the same side slope on every side. Slope 0 means vertical sides; 0.5 widens each side by half a metre for every metre of depth.',
+  excFormula:'Volume = depth ÷ 6 × (bottom area + mouth area + 4 × area at mid-depth)',
+  errExc:'Enter length, width and depth greater than zero. The side slope can be zero, but not negative.',
+  matModes:{concrete:'Concrete',masonry:'Masonry',plaster:'Plaster',tiles:'Tiles'},
+  matKind:'Material',matLength:'Length (m)',matWidth:'Width (m)',matHeight:'Height (m)',
+  matThickness:'Thickness (m)',matOpenings:'Subtract: doors and windows (m²)',
+  matWaste:'Waste (%)',tileWidth:'Tile width (cm)',tileHeight:'Tile height (cm)',
+  net:'Net quantity',withWaste:'With waste',tilesCount:'Tiles to buy',
+  tilesNet:'without waste',tileArea:'one tile',
+  matNote:{concrete:'Slab or pour volume: length × width × thickness. Waste covers losses and an uneven base.',
+   masonry:'Wall area minus doors and windows; volume uses the thickness entered. Mortar and block cuts are only covered by the waste allowance.',
+   plaster:'Area of one wall face, minus doors and windows. For two faces, double the length or calculate twice.',
+   tiles:'Area to tile minus openings. The tile count is rounded up and includes waste; grout joints are not counted.'},
+  matFormula:'Quantity with waste = net quantity × (1 + waste ÷ 100)',
+  errMat:'Enter measurements greater than zero and waste between 0% and 200%.',
+  errOpenings:'The openings to subtract are larger than the total area: check length, height and openings.',
+  errTooLarge:'Numbers too large: the result can no longer be represented. Check the measurements.'}}
 };
 const gT=k=>GT[LANG][k];
 const GEO_SHAPE_FIELDS={
@@ -1626,7 +1696,13 @@ const GEO_SOLID_FIELDS={
  prism:[['base','6'],['height','4'],['length','10']]};
 let GEO={tool:'shapes',shape:'rectangle',solid:'box',unit:'m',vals:{},
  pyth:{a:'3',b:'4',c:''},slopeMode:'rise',
- slope:{rise:'1',run:'10',percent:'10',pctIn:'10',degIn:'45'}};
+ slope:{rise:'1',run:'10',percent:'10',pctIn:'10',degIn:'45'},
+ siteMode:'points',matMode:'concrete',
+ site:{ax:'0',ay:'0',az:'10',bx:'30',by:'40',bz:'13',
+  poly:'0 0\n20 0\n20 15\n5 15',
+  excL:'10',excW:'2',excH:'2',excSlope:'0,5',
+  matL:'5',matW:'4',matH:'2,7',matT:'0,2',matOpen:'0',matWaste:'10',
+  tileW:'60',tileH:'60'}};
 function geoSave(){try{localStorage.setItem('convertitore-geo',JSON.stringify(GEO));}catch(e){}}
 function geoVal(scope,key,def){const k=scope+'_'+key;return GEO.vals[k]!==undefined?GEO.vals[k]:def;}
 function geoSvg(kind){
@@ -1644,7 +1720,11 @@ function geoSvg(kind){
  cylinder:`<path class="geo-fill" d="M95 45v100a65 18 0 0 0 130 0V45"/><ellipse class="geo-soft" cx="160" cy="45" rx="65" ry="18"/><path class="geo-line" d="M160 45h65"/>${dim(192,38,'r')}${dim(248,100,'h')}`,
  prism:`<path class="geo-fill" d="M70 150 130 55l60 95Z"/><path class="geo-soft" d="M130 55l75-25 60 95-75 25M70 150l75 25h120"/>${dim(205,182,L.length)}${dim(130,172,L.base)}`,
  pyth:`<path class="geo-fill" d="M70 150V55l180 95Z"/><path class="geo-line" d="M70 132h18v18"/>${dim(48,108,'a')}${dim(160,174,'b')}${dim(185,82,'c')}`,
- slope:`<path class="geo-fill" d="M45 150h230L45 70Z"/><path class="geo-line" d="M45 150h230M275 150V78"/>${dim(160,174,L.run)}${dim(292,118,L.rise)}`};
+ slope:`<path class="geo-fill" d="M45 150h230L45 70Z"/><path class="geo-line" d="M45 150h230M275 150V78"/>${dim(160,174,L.run)}${dim(292,118,L.rise)}`,
+ sitePoints:`<path class="geo-line" d="M70 150V35M70 35l-7 12M70 35l7 12"/>${dim(70,24,'N')}<path class="geo-dash" d="M70 150h150V70"/><path class="geo-line" d="M70 150L220 70"/><circle class="geo-dot" cx="70" cy="150" r="6"/><circle class="geo-dot" cx="220" cy="70" r="6"/>${dim(52,168,'A')}${dim(238,64,'B')}${dim(145,168,'ΔX')}${dim(252,112,'ΔY')}`,
+ sitePolygon:`<path class="geo-fill" d="M60 150L250 150L250 55L110 55Z"/><circle class="geo-dot" cx="60" cy="150" r="5"/><circle class="geo-dot" cx="250" cy="150" r="5"/><circle class="geo-dot" cx="250" cy="55" r="5"/><circle class="geo-dot" cx="110" cy="55" r="5"/>${dim(155,108,LANG==='en'?'area':'area')}`,
+ siteExcavation:`<path class="geo-line" d="M25 45h270"/><path class="geo-fill" d="M60 45h200l-35 100H95Z"/><path class="geo-dash" d="M60 45v100M260 45v100"/>${dim(160,34,LANG==='en'?'mouth':'bocca')}${dim(160,168,LANG==='en'?'bottom':'fondo')}${dim(292,100,'h')}`,
+ siteMaterials:`<rect class="geo-fill" x="70" y="40" width="180" height="115"/><path class="geo-line" d="M70 78h180M70 117h180M130 40v115M190 40v115"/>${dim(160,176,LANG==='en'?'quantity + waste':'quantità + sfrido')}`};
  return `<svg ${s}>${art[kind]||art.rectangle}</svg>`;
 }
 function geoAlt(n,unit,power){
@@ -1677,16 +1757,20 @@ function renderGeo(){
  const unitSel=$('#geo-unit');
  if(unitSel.options.length!==3) unitSel.innerHTML=['mm','cm','m'].map(u=>`<option value="${u}">${u}</option>`).join('');
  unitSel.value=GEO.unit;
- const isShape=GEO.tool==='shapes', isSolid=GEO.tool==='solids';
+ /* Cantiere e rilievo lavora sempre in metri: niente selettore unità,
+    così coordinate e quantità non si confondono con cm/mm. */
+ const unitField=unitSel.closest('.field'); if(unitField)unitField.hidden=GEO.tool==='site';
+ const isShape=GEO.tool==='shapes', isSolid=GEO.tool==='solids', isSite=GEO.tool==='site';
  const chips=$('#geo-chips');
- if(isShape||isSolid){
-  const names=isShape?gT('shapes'):gT('solids'), cur=isShape?GEO.shape:GEO.solid;
+ if(isShape||isSolid||isSite){
+  const names=isSite?gT('site').modes:(isShape?gT('shapes'):gT('solids')),
+        cur=isSite?GEO.siteMode:(isShape?GEO.shape:GEO.solid);
   chips.hidden=false;
   chips.innerHTML=Object.keys(names).map(k=>`<button type="button" data-geo-kind="${k}" aria-pressed="${k===cur}">${esc(names[k])}</button>`).join('');
  } else chips.hidden=true;
  /* Campi: ricostruiti solo quando cambia strumento/figura/lingua,
     così scrivere in un campo non perde mai il fuoco. */
- const key=[GEO.tool,GEO.shape,GEO.solid,GEO.slopeMode,LANG].join('|');
+ const key=[GEO.tool,GEO.shape,GEO.solid,GEO.slopeMode,GEO.siteMode,GEO.matMode,LANG].join('|');
  if(key!==geoFieldsKey){
   geoFieldsKey=key;
   const field=(id,label,value,opt)=>`<div class="field geo-field"><label for="geo-${id}">${esc(label)}${opt?` <span class="geo-opt">(${esc(gT('optional'))})</span>`:''}</label><input id="geo-${id}" data-geo-field="${id}" class="big-in geo-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(value)}"></div>`;
@@ -1697,6 +1781,29 @@ function renderGeo(){
    html=defs.map(([k,def,flag])=>field(kind+'_'+k,gT('fields')[k],geoVal(kind,k,def),flag==='opt')).join('');
   } else if(GEO.tool==='pyth'){
    html=field('pyth_a',gT('pythA'),GEO.pyth.a)+field('pyth_b',gT('pythB'),GEO.pyth.b)+field('pyth_c',gT('pythC'),GEO.pyth.c);
+  } else if(isSite){
+   const S=gT('site'), v=GEO.site;
+   const sf=(id,label)=>field('site_'+id,label,v[id]);
+   html=`<p class="site-unit-note">${esc(S.metres)}</p>`;
+   if(GEO.siteMode==='points'){
+    html+=`<div class="site-grid site-grid-3">`
+      +sf('ax',S.pointA+' · X ('+(LANG==='en'?'East':'Est')+')')+sf('ay',S.pointA+' · Y ('+(LANG==='en'?'North':'Nord')+')')+sf('az',S.pointA+' · Z ('+(LANG==='en'?'elevation':'quota')+')')
+      +sf('bx',S.pointB+' · X ('+(LANG==='en'?'East':'Est')+')')+sf('by',S.pointB+' · Y ('+(LANG==='en'?'North':'Nord')+')')+sf('bz',S.pointB+' · Z ('+(LANG==='en'?'elevation':'quota')+')')
+      +`</div>`;
+   } else if(GEO.siteMode==='polygon'){
+    html+=`<div class="field geo-field"><label for="geo-site_poly">${esc(S.polyLabel)}</label><textarea id="geo-site_poly" data-geo-field="site_poly" class="site-poly" rows="6" autocomplete="off" spellcheck="false">${esc(v.poly)}</textarea></div>`;
+   } else if(GEO.siteMode==='excavation'){
+    html+=`<div class="site-grid">`
+      +sf('excL',S.excLength)+sf('excW',S.excWidth)+sf('excH',S.excDepth)+sf('excSlope',S.excSlope)
+      +`</div>`;
+   } else {
+    html+=`<div class="field geo-field"><label for="geo-site-matmode">${esc(S.matKind)}</label><select id="geo-site-matmode">${Object.keys(S.matModes).map(k=>`<option value="${k}"${k===GEO.matMode?' selected':''}>${esc(S.matModes[k])}</option>`).join('')}</select></div><div class="site-grid">`;
+    if(GEO.matMode==='concrete') html+=sf('matL',S.matLength)+sf('matW',S.matWidth)+sf('matT',S.matThickness)+sf('matWaste',S.matWaste);
+    else if(GEO.matMode==='masonry') html+=sf('matL',S.matLength)+sf('matH',S.matHeight)+sf('matT',S.matThickness)+sf('matOpen',S.matOpenings)+sf('matWaste',S.matWaste);
+    else if(GEO.matMode==='plaster') html+=sf('matL',S.matLength)+sf('matH',S.matHeight)+sf('matOpen',S.matOpenings)+sf('matWaste',S.matWaste);
+    else html+=sf('matL',S.matLength)+sf('matH',S.matHeight)+sf('matOpen',S.matOpenings)+sf('tileW',S.tileWidth)+sf('tileH',S.tileHeight)+sf('matWaste',S.matWaste);
+    html+=`</div>`;
+   }
   } else {
    html=`<div class="field geo-field"><label for="geo-slope-mode">${esc(gT('slopeResult'))}</label><select id="geo-slope-mode">${Object.keys(gT('slopeModes')).map(k=>`<option value="${k}"${k===GEO.slopeMode?' selected':''}>${esc(gT('slopeModes')[k])}</option>`).join('')}</select></div>`;
    if(GEO.slopeMode==='rise') html+=field('slope_rise',gT('rise'),GEO.slope.rise)+field('slope_run',gT('run'),GEO.slope.run);
@@ -1754,6 +1861,83 @@ function computeGeo(){
    cards+=geoResultCard(gT('perimeter'),`${fmt(r.perimeter)} ${u}`,'');
    plain=`${lbl} = ${fmt(r[r.found])} ${u}, ${gT('pythArea').toLowerCase()} ${fmt(r.area)} ${u}²`;
   }
+ } else if(GEO.tool==='site'){
+  const S=gT('site'), v=GEO.site, P=CalcolatorePure;
+  if(GEO.siteMode==='points'){
+   artKind='sitePoints'; formulaTxt=S.pointsFormula; noteTxt=S.pointsNote;
+   const r=P.surveyPoints(
+    {x:parse(v.ax),y:parse(v.ay),z:parse(v.az)},
+    {x:parse(v.bx),y:parse(v.by),z:parse(v.bz)});
+   if(!r.ok) bad(r.error==='samePoint'?S.errSamePoint:(r.error==='tooLarge'?S.errTooLarge:S.errPoints));
+   else{
+    cards+=geoResultCard(S.plan,`${fmt(r.plan)} m`,`ΔX ${fmt(r.dx)} m · ΔY ${fmt(r.dy)} m`);
+    cards+=geoResultCard(S.rise,`${fmt(r.dz)} m`,'');
+    cards+=geoResultCard(S.slopeDist,`${fmt(r.slopeDist)} m`,'');
+    cards+=geoResultCard(gT('slopeResult'),`${fmt(r.percent)}%`,`${fmt(r.degrees)}°`);
+    cards+=geoResultCard(S.azimuth,`${fmt(r.azimuth)}°`,'');
+    plain=`${S.plan} ${fmt(r.plan)} m, ${S.rise.toLowerCase()} ${fmt(r.dz)} m, ${S.slopeDist.toLowerCase()} ${fmt(r.slopeDist)} m, ${gT('slopeResult').toLowerCase()} ${fmt(r.percent)}% (${fmt(r.degrees)}°), ${S.azimuth.toLowerCase()} ${fmt(r.azimuth)}°`;
+   }
+  } else if(GEO.siteMode==='polygon'){
+   artKind='sitePolygon'; formulaTxt=S.polyFormula; noteTxt=S.polyNote;
+   /* Una riga per punto: "X Y" (spazio, tabulazione o punto e virgola).
+      Righe vuote ignorate; una riga mal scritta ferma il calcolo con
+      un messaggio chiaro, senza rompere il resto dell'app. */
+   const lines=String(v.poly||'').split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
+   const pts=[]; let lineBad=false;
+   lines.forEach(t=>{
+    const parts=t.split(/[\s;]+/).filter(Boolean);
+    if(parts.length!==2){lineBad=true;return;}
+    const x=parse(parts[0]), y=parse(parts[1]);
+    if(!isFinite(x)||!isFinite(y)){lineBad=true;return;}
+    pts.push({x,y});
+   });
+   const r=lineBad?{ok:false,error:'invalid'}:P.polygonArea(pts);
+   if(!r.ok) bad(r.error==='degenerate'?S.errPolyDegenerate:(r.error==='tooLarge'?S.errTooLarge:S.errPoly));
+   else{
+    cards+=geoResultCard(gT('area'),`${fmt(r.area)} m²`,
+      r.area>=10000?`${fmt(r.area/10000)} ${S.hectares}`:'');
+    cards+=geoResultCard(gT('perimeter'),`${fmt(r.perimeter)} m`,'');
+    cards+=geoResultCard(S.polyCount,fmt(r.count),'');
+    plain=`${gT('area')} ${fmt(r.area)} m², ${gT('perimeter').toLowerCase()} ${fmt(r.perimeter)} m (${r.count} ${LANG==='en'?'points':'punti'})`;
+   }
+  } else if(GEO.siteMode==='excavation'){
+   artKind='siteExcavation'; formulaTxt=S.excFormula; noteTxt=S.excNote;
+   const r=P.excavationVolume({length:parse(v.excL),width:parse(v.excW),
+    depth:parse(v.excH),slope:parse(v.excSlope)});
+   if(!r.ok) bad(r.error==='tooLarge'?S.errTooLarge:S.errExc);
+   else{
+    cards+=geoResultCard(gT('volume'),`${fmt(r.volume)} m³`,'');
+    cards+=geoResultCard(S.excTop,`${fmt(r.topLength)} × ${fmt(r.topWidth)} m`,'');
+    cards+=geoResultCard(S.excBottomArea,`${fmt(r.bottomArea)} m²`,'');
+    cards+=geoResultCard(S.excTopArea,`${fmt(r.topArea)} m²`,'');
+    plain=`${gT('volume')} ${S.modes.excavation.toLowerCase()} ${fmt(r.volume)} m³, ${S.excTop.toLowerCase()} ${fmt(r.topLength)} × ${fmt(r.topWidth)} m`;
+   }
+  } else {
+   artKind='siteMaterials'; formulaTxt=S.matFormula; noteTxt=S.matNote[GEO.matMode];
+   const r=P.materialQuantity(GEO.matMode,{
+    length:parse(v.matL),width:parse(v.matW),height:parse(v.matH),
+    thickness:parse(v.matT),openings:String(v.matOpen).trim()===''?0:parse(v.matOpen),
+    waste:String(v.matWaste).trim()===''?0:parse(v.matWaste),
+    tileWidthCm:parse(v.tileW),tileHeightCm:parse(v.tileH)});
+   if(!r.ok) bad(r.error==='openings'?S.errOpenings:(r.error==='tooLarge'?S.errTooLarge:S.errMat));
+   else{
+    const un=r.unit==='m3'?'m³':'m²', name=S.matModes[GEO.matMode];
+    cards+=geoResultCard(`${name} · ${S.net.toLowerCase()}`,`${fmt(r.net)} ${un}`,'');
+    cards+=geoResultCard(`${name} · ${S.withWaste.toLowerCase()}`,`${fmt(r.withWaste)} ${un}`,
+      `${S.matWaste.replace(' (%)','')} ${fmt(r.waste)}%`);
+    plain=`${name}: ${S.net.toLowerCase()} ${fmt(r.net)} ${un}, ${S.withWaste.toLowerCase()} ${fmt(r.withWaste)} ${un}`;
+    if(GEO.matMode==='masonry'){
+     cards+=geoResultCard(`${gT('volume')} · ${S.net.toLowerCase()}`,`${fmt(r.volume)} m³`,'');
+     cards+=geoResultCard(`${gT('volume')} · ${S.withWaste.toLowerCase()}`,`${fmt(r.volumeWithWaste)} m³`,'');
+     plain+=`, ${gT('volume').toLowerCase()} ${fmt(r.volumeWithWaste)} m³ ${S.withWaste.toLowerCase()}`;
+    }
+    if(GEO.matMode==='tiles'){
+     cards+=geoResultCard(S.tilesCount,fmt(r.tiles),
+      `${fmt(r.tilesNet)} ${S.tilesNet} · ${S.tileArea} ${fmt(r.tileArea)} m²`);
+     plain+=`, ${S.tilesCount.toLowerCase()} ${fmt(r.tiles)}`;
+    }
+   }
+  }
  } else {
   artKind='slope'; formulaTxt=gT('slopeFormula'); noteTxt=gT('slopeIntro');
   if(GEO.slopeMode==='convert'){
@@ -1787,6 +1971,7 @@ function computeGeo(){
  formula.textContent=formulaTxt;
  note.textContent=noteTxt; if(note.parentElement)note.parentElement.hidden=!noteTxt;
  err.hidden=!error; err.textContent=error;
+ out.classList.toggle('site-results',GEO.tool==='site');
  out.innerHTML=error?'':cards;
  const copyBtn=$('#geo-copy');
  copyBtn.textContent=gT('copy'); copyBtn.disabled=!!error||!plain;
@@ -1799,17 +1984,19 @@ function initGeo(){
   GEO.tool=b.dataset.tool; renderGeo();});
  $('#geo-chips').addEventListener('click',e=>{
   const b=e.target.closest('button[data-geo-kind]'); if(!b)return;
-  if(GEO.tool==='shapes') GEO.shape=b.dataset.geoKind; else GEO.solid=b.dataset.geoKind;
+  if(GEO.tool==='shapes') GEO.shape=b.dataset.geoKind; else if(GEO.tool==='site') GEO.siteMode=b.dataset.geoKind; else GEO.solid=b.dataset.geoKind;
   renderGeo();});
  $('#geo-unit').addEventListener('change',e=>{GEO.unit=e.target.value;computeGeo();});
  $('#geo-fields').addEventListener('input',e=>{
   const id=e.target.dataset.geoField; if(!id)return;
   if(id.startsWith('pyth_')) GEO.pyth[id.slice(5)]=e.target.value;
   else if(id.startsWith('slope_')) GEO.slope[id.slice(6)]=e.target.value;
+  else if(id.startsWith('site_')) GEO.site[id.slice(5)]=e.target.value;
   else GEO.vals[id]=e.target.value;
   computeGeo();});
  $('#geo-fields').addEventListener('change',e=>{
-  if(e.target.id==='geo-slope-mode'){GEO.slopeMode=e.target.value;renderGeo();}});
+  if(e.target.id==='geo-slope-mode'){GEO.slopeMode=e.target.value;renderGeo();}
+  if(e.target.id==='geo-site-matmode'){GEO.matMode=e.target.value;renderGeo();}});
  $('#geo-copy').addEventListener('click',e=>copyText(e.currentTarget.dataset.plain||'',$('#geo-copy-status')));
 }
 
@@ -1940,6 +2127,14 @@ function applySeedExamples(){
     const slopes=[['1','10'],['2','10'],['1.5','12'],['3','20'],['0.8','8']];
     const [rise,run]=slopes[seedPick(seed,97,slopes.length)];
     GEO.slope.rise=rise;GEO.slope.run=run;
+    /* Esempio Cantiere e rilievo diverso per persona, come il resto:
+       stesso calcolo per tutti a parità di numeri inseriti. */
+    const siteEx=[
+      {bx:'30',by:'40',bz:'13',poly:'0 0\n20 0\n20 15\n5 15',excL:'10',excW:'2',excH:'2'},
+      {bx:'12',by:'16',bz:'11,5',poly:'0 0\n12 0\n12 9\n0 9',excL:'8',excW:'1,5',excH:'1,8'},
+      {bx:'-18',by:'24',bz:'8',poly:'0 0\n15 0\n18 10\n4 12',excL:'6',excW:'3',excH:'1,5'},
+      {bx:'45',by:'-20',bz:'12',poly:'0 0\n25 0\n25 18\n8 18',excL:'12',excW:'2,5',excH:'2,5'}];
+    Object.assign(GEO.site,siteEx[seedPick(seed,113,siteEx.length)]);
   }
 }
 function loadExtras(){
@@ -1947,7 +2142,7 @@ function loadExtras(){
   try{const c=JSON.parse(localStorage.getItem('convertitore-cur')||'null');if(c&&typeof c.a==='string'&&RATES.rates[c.f]&&RATES.rates[c.t])C=c;}catch(e){}
   try{const pairs=JSON.parse(localStorage.getItem('convertitore-cur-pairs')||'null');if(pairs){CUR_PAIRS.favorites=Array.isArray(pairs.favorites)?pairs.favorites.filter(k=>/^[A-Z]{3,4}:[A-Z]{3,4}$/.test(k)).slice(0,12):[];CUR_PAIRS.recent=Array.isArray(pairs.recent)?pairs.recent.filter(k=>/^[A-Z]{3,4}:[A-Z]{3,4}$/.test(k)).slice(0,5):[];}}catch(e){}
   try{const sc=JSON.parse(localStorage.getItem('convertitore-scale')||'null');if(sc&&sc.m&&sc.v!==undefined&&sc.su&&sc.ru)SCS=Object.assign(SCS,sc);}catch(e){}
-  try{const g=JSON.parse(localStorage.getItem('convertitore-geo')||'null');if(g&&typeof g==='object'){if(['conv','shapes','pyth','slope','solids'].includes(g.tool))GEO.tool=g.tool;if(GEO_SHAPE_FIELDS[g.shape])GEO.shape=g.shape;if(GEO_SOLID_FIELDS[g.solid])GEO.solid=g.solid;if(['mm','cm','m'].includes(g.unit))GEO.unit=g.unit;if(g.vals&&typeof g.vals==='object')GEO.vals=g.vals;if(g.pyth)GEO.pyth=Object.assign(GEO.pyth,g.pyth);if(['rise','percent','convert'].includes(g.slopeMode))GEO.slopeMode=g.slopeMode;if(g.slope)GEO.slope=Object.assign(GEO.slope,g.slope);}}catch(e){}
+  try{const g=JSON.parse(localStorage.getItem('convertitore-geo')||'null');if(g&&typeof g==='object'){if(['conv','shapes','pyth','slope','solids','site'].includes(g.tool))GEO.tool=g.tool;if(GEO_SHAPE_FIELDS[g.shape])GEO.shape=g.shape;if(GEO_SOLID_FIELDS[g.solid])GEO.solid=g.solid;if(['mm','cm','m'].includes(g.unit))GEO.unit=g.unit;if(g.vals&&typeof g.vals==='object')GEO.vals=g.vals;if(g.pyth)GEO.pyth=Object.assign(GEO.pyth,g.pyth);if(['rise','percent','convert'].includes(g.slopeMode))GEO.slopeMode=g.slopeMode;if(g.slope)GEO.slope=Object.assign(GEO.slope,g.slope);if(['points','polygon','excavation','materials'].includes(g.siteMode))GEO.siteMode=g.siteMode;if(['concrete','masonry','plaster','tiles'].includes(g.matMode))GEO.matMode=g.matMode;if(g.site&&typeof g.site==='object')GEO.site=Object.assign(GEO.site,g.site);}}catch(e){}
   try{const ut=localStorage.getItem('convertitore-units-tool');if(ut==='geo'||ut==='convert')UNITS_TOOL=ut;}catch(e){}
   try{const mo=localStorage.getItem('convertitore-mode');if(mo==='geo'){MODE='units';UNITS_TOOL='geo';}else if(mo==='units'||mo==='cur'||mo==='scale'||mo==='graph'||mo==='static')MODE=mo;}catch(e){}
   /* Categoria geometrica salvata ma lato Converti: si atterra nel lato
@@ -2111,7 +2306,7 @@ function applyURLParams(){
   if(!m)return;
   if(m==='geo'){MODE='units';UNITS_TOOL='geo';}else if(['units','cur','scale','graph','static'].includes(m))MODE=m;
   if(m==='units'&&p.get('ut')==='geo'){UNITS_TOOL='geo';
-   if(['conv','shapes','pyth','slope','solids'].includes(p.get('gt')))GEO.tool=p.get('gt');
+   if(['conv','shapes','pyth','slope','solids','site'].includes(p.get('gt')))GEO.tool=p.get('gt');
    if(GEO_SHAPE_FIELDS[p.get('gs')])GEO.shape=p.get('gs');
    if(GEO_SOLID_FIELDS[p.get('gs')])GEO.solid=p.get('gs');
    if(p.has('cat')){const ci=CATS.findIndex(c=>c.name===p.get('cat'));if(ci>=0&&isGeoCat(ci)){const cat=CATS[ci],fi=p.has('sf')?Number(p.get('sf')):cat.def[0],ti=p.has('st')?Number(p.get('st')):cat.def[1];setCat(ci,Number.isInteger(fi)&&cat.units[fi]?fi:cat.def[0],Number.isInteger(ti)&&cat.units[ti]?ti:cat.def[1]);if(p.has('v')){S.v=p.get('v');const input=document.querySelector('#v');if(input)input.value=S.v;update();}}}
@@ -2120,7 +2315,7 @@ function applyURLParams(){
    if(ci>=0&&ci<CATS.length){const cat=CATS[ci],fi=p.has('sf')?Number(p.get('sf')):cat.def[0],ti=p.has('st')?Number(p.get('st')):cat.def[1];setCat(ci,Number.isInteger(fi)&&cat.units[fi]?fi:cat.def[0],Number.isInteger(ti)&&cat.units[ti]?ti:cat.def[1]);}
    if(p.has('v')){S.v=p.get('v');const input=document.querySelector('#v');if(input)input.value=S.v;update();}
   }else if(m==='geo'){
-   if(['conv','shapes','pyth','slope','solids'].includes(p.get('gt')))GEO.tool=p.get('gt');
+   if(['conv','shapes','pyth','slope','solids','site'].includes(p.get('gt')))GEO.tool=p.get('gt');
    if(GEO_SHAPE_FIELDS[p.get('gs')])GEO.shape=p.get('gs');
    if(GEO_SOLID_FIELDS[p.get('gs')])GEO.solid=p.get('gs');
   }else if(m==='graph'){
@@ -2177,6 +2372,7 @@ function initSpotlight(){
    {title:LANG==='en'?'Drawing scales':'Scale di disegno',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('scale')},
    {title:LANG==='en'?'Geometry and slopes':'Geometria e pendenze',tag:LANG==='en'?'Tool':'Strumento',action:()=>{UNITS_TOOL='geo';setMode('units');}},
    {title:LANG==='en'?'Convert geometric measures':'Converti misure geometriche',tag:LANG==='en'?'Geometry':'Geometria',action:()=>{GEO.tool='conv';UNITS_TOOL='geo';setMode('units');}},
+   {title:LANG==='en'?'Site & survey: coordinates, excavation, materials':'Cantiere e rilievo: coordinate, scavi, materiali',tag:LANG==='en'?'Geometry':'Geometria',action:()=>{GEO.tool='site';UNITS_TOOL='geo';setMode('units');}},
    {title:LANG==='en'?'Arc length (s = r × θ)':'Lunghezza di un arco (s = r × θ)',tag:LANG==='en'?'Formula':'Formula',action:()=>{setMode('units');setCat('Angolo');}},
    {title:LANG==='en'?'Function study & graphs':'Studio di funzione e grafici',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('graph')},
    {title:LANG==='en'?'Beam structural analysis':'Calcoli statici travi',tag:LANG==='en'?'Tool':'Strumento',action:()=>setMode('static')}
