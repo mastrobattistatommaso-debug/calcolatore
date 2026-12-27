@@ -54,6 +54,7 @@ const T={
    ['Calcoli statici','Travi elastiche con reazioni e diagrammi N–V–M; verifiche acciaio secondo EN 1993-1-1 per i profili e le ipotesi dichiarati in sezione. Azioni SLU/SLE da inserire già combinate.'],
    ['Studio di funzione','Analisi numerica nell’intervallo visualizzato: zeri, estremi e discontinuità sono stime, non dimostrazioni simboliche.']],
   changelog:[
+   ['2.4.1','Correzione: scrivendo subito dopo l’apertura (es. importo in Valute) la cifra non torna più al valore salvato del progetto.'],
    ['2.4.0','Fondazione professionale: progetti/commesse sul dispositivo, backup JSON, report A4 per Geometria e Cantiere, pannello Info e metodo.'],
    ['2.3.3','Prestazioni: avvio e cambio sezione più rapidi, dati illustrativi caricati in idle.'],
    ['2.3.2','Lunghezza, Area, Volume e Angolo nel lato Geometria; layout PC a due colonne.'],
@@ -93,6 +94,7 @@ const T={
    ['Structural calculations','Elastic beams with reactions and N–V–M diagrams; steel checks to EN 1993-1-1 for the profiles and assumptions stated in the section. ULS/SLS actions must be entered already combined.'],
    ['Function study','Numerical analysis over the displayed interval: roots, extrema and discontinuities are estimates, not symbolic proofs.']],
   changelog:[
+   ['2.4.1','Fix: typing right after opening the app (e.g. the currency amount) no longer reverts to the saved project value.'],
    ['2.4.0','Professional foundation: on-device projects/jobs, JSON backup, A4 report for Geometry and Site, Info and method panel.'],
    ['2.3.3','Performance: faster start and section switching, illustrative data loaded in idle.'],
    ['2.3.2','Length, Area, Volume and Angle on the Geometry side; two-column desktop layout.'],
@@ -187,21 +189,34 @@ function applyPendingDom(){
   if(!explicit){try{explicit=JSON.parse(localStorage.getItem(PENDING_KEY)||'null');localStorage.removeItem(PENDING_KEY);}catch(e){}}
   if(explicit&&explicit.dom)pending=explicit;
   if(!pending||!pending.dom)return;
+  /* v2.4.1: la seconda applicazione (quando la Statica è pronta, anche
+     secondi dopo l'avvio) non deve mai riscrivere un campo che l'utente
+     ha già toccato o in cui sta scrivendo: la cifra digitata in Valute
+     tornava al valore salvato del progetto. Gli eventi sintetici del
+     ripristino stesso non contano come modifiche dell'utente. */
+  const dirty=new Set(); let applying=false;
+  const markDirty=e=>{if(!applying&&e.target&&e.target.id)dirty.add(e.target.id);};
+  document.addEventListener('input',markDirty,true);
+  document.addEventListener('change',markDirty,true);
   const apply=()=>{
+    applying=true;
     Object.keys(pending.dom).forEach(id=>{
       const el=document.getElementById(id); if(!el||id.startsWith('pro-'))return;
+      if(dirty.has(id)||document.activeElement===el)return;
       const v=pending.dom[id];
       if(el.type==='checkbox')el.checked=!!v; else if('value' in el)el.value=String(v);
     });
     /* Ricalcola le sezioni che leggono i campi DOM (statica, grafico, scale). */
     ['st-length','g-fn','g-xmin','g-xmax','sv','ca'].forEach(id=>{
       const el=document.getElementById(id);
-      if(el){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
+      if(el&&!dirty.has(id)){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
     });
+    applying=false;
     const extra=pending.extra||{};
-    try{if(extra.graph&&typeof GSTATE!=='undefined'){Object.assign(GSTATE,extra.graph);
+    const touched=prefix=>[...dirty].some(id=>id.startsWith(prefix));
+    try{if(extra.graph&&!touched('g-')&&typeof GSTATE!=='undefined'){Object.assign(GSTATE,extra.graph);
       if(typeof drawGraph==='function')drawGraph(true);}}catch(e){}
-    try{if(extra.staticCases&&typeof STATIC_CASE_DATA!=='undefined'){
+    try{if(extra.staticCases&&!touched('st-')&&typeof STATIC_CASE_DATA!=='undefined'){
       STATIC_CASE_DATA.ULS=extra.staticCases.ULS||null;
       STATIC_CASE_DATA.SLE=extra.staticCases.SLE||null;
       if(extra.staticCase&&typeof ACTIVE_STATIC_CASE!=='undefined'&&extra.staticCase!==ACTIVE_STATIC_CASE&&typeof switchStaticCase==='function')
