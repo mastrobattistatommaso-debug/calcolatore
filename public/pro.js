@@ -42,7 +42,7 @@ const T={
   print:'Stampa / Salva PDF',date:'Data',version:'Versione',author:'Autore',
   noResult:'Nessun risultato valido da riportare: controlla i dati inseriti.',
   disclaimer:'Risultati da verificare a cura del professionista prima di qualsiasi uso operativo. Questo report non sostituisce il calcolo firmato né le verifiche previste dalla normativa applicabile.',
-  geoLimits:'Coordinate locali in metri (X Est, Y Nord, Z quota): non è un sistema catastale o GPS e non include conversioni di datum. Poligoni: punti in ordine lungo il contorno; auto-intersezioni non rilevate. Scavo: pianta rettangolare, fondo piano, scarpa uniforme; rigonfiamento e compattazione esclusi. Materiali: quantità geometriche; malta, tagli e fughe sono coperti solo dallo sfrido scelto.',
+  geoLimits:'Coordinate locali in metri (X Est, Y Nord, Z quota): non è un sistema catastale o GPS e non include conversioni di datum. Poligoni: punti in ordine lungo il contorno; auto-intersezioni rilevate e segnalate. Scavo: pianta rettangolare, fondo piano, scarpa uniforme; rigonfiamento e compattazione esclusi. Materiali: quantità geometriche; malta, tagli e fughe sono coperti solo dallo sfrido scelto.',
   infoTitle:'Info, metodo e fiducia',
   infoIntro:'Calcolatore è uno strumento professionale locale per geometra e ingegneria civile: unità e valute, geometria e rilievo, scale di disegno, studio di funzione e calcoli statici.',
   methodTitle:'Metodo e riferimenti',privacyTitle:'Dati e privacy',changelogTitle:'Novità recenti',
@@ -54,6 +54,7 @@ const T={
    ['Calcoli statici','Travi elastiche con reazioni e diagrammi N–V–M; verifiche acciaio secondo EN 1993-1-1 per i profili e le ipotesi dichiarati in sezione. Azioni SLU/SLE da inserire già combinate.'],
    ['Studio di funzione','Analisi numerica nell’intervallo visualizzato: zeri, estremi e discontinuità sono stime, non dimostrazioni simboliche.']],
   changelog:[
+   ['2.4.2','Audit bug completo: azioni subito dopo l’avvio non più annullate dal ripristino progetto, caso SLE conservato, dati geometrici incoerenti e valori enormi segnalati, scale standard complete (1:125, 1:150, 1:250…), αLT corretto per i profili, parsing numerico più rigoroso.'],
    ['2.4.1','Correzione: scrivendo subito dopo l’apertura (es. importo in Valute) la cifra non torna più al valore salvato del progetto.'],
    ['2.4.0','Fondazione professionale: progetti/commesse sul dispositivo, backup JSON, report A4 per Geometria e Cantiere, pannello Info e metodo.'],
    ['2.3.3','Prestazioni: avvio e cambio sezione più rapidi, dati illustrativi caricati in idle.'],
@@ -82,7 +83,7 @@ const T={
   print:'Print / Save PDF',date:'Date',version:'Version',author:'Author',
   noResult:'No valid result to report: check the input data.',
   disclaimer:'Results must be checked by the professional before any operational use. This report does not replace a signed calculation or the checks required by applicable regulations.',
-  geoLimits:'Local coordinates in metres (X East, Y North, Z elevation): not a cadastral or GPS system, no datum conversions. Polygons: points in boundary order; self-intersections are not detected. Excavation: rectangular plan, flat bottom, uniform side slope; bulking and compaction excluded. Materials: geometric quantities; mortar, cuts and grout are covered only by the chosen waste allowance.',
+  geoLimits:'Local coordinates in metres (X East, Y North, Z elevation): not a cadastral or GPS system, no datum conversions. Polygons: points in boundary order; self-intersections are detected and flagged. Excavation: rectangular plan, flat bottom, uniform side slope; bulking and compaction excluded. Materials: geometric quantities; mortar, cuts and grout are covered only by the chosen waste allowance.',
   infoTitle:'Info, method and trust',
   infoIntro:'Calcolatore is a local professional tool for surveying and civil engineering: units and currencies, geometry and survey, drawing scales, function study and structural calculations.',
   methodTitle:'Method and references',privacyTitle:'Data and privacy',changelogTitle:'Recent changes',
@@ -94,6 +95,7 @@ const T={
    ['Structural calculations','Elastic beams with reactions and N–V–M diagrams; steel checks to EN 1993-1-1 for the profiles and assumptions stated in the section. ULS/SLS actions must be entered already combined.'],
    ['Function study','Numerical analysis over the displayed interval: roots, extrema and discontinuities are estimates, not symbolic proofs.']],
   changelog:[
+   ['2.4.2','Full bug audit: actions right after opening are no longer undone by project restore, SLS case preserved, inconsistent geometry data and huge values flagged, complete standard scales (1:125, 1:150, 1:250…), corrected αLT for profiles, stricter numeric parsing.'],
    ['2.4.1','Fix: typing right after opening the app (e.g. the currency amount) no longer reverts to the saved project value.'],
    ['2.4.0','Professional foundation: on-device projects/jobs, JSON backup, A4 report for Geometry and Site, Info and method panel.'],
    ['2.3.3','Performance: faster start and section switching, illustrative data loaded in idle.'],
@@ -140,6 +142,7 @@ function captureState(){
   });
   const extra={};
   try{if(typeof STATIC_CASE_DATA!=='undefined'&&typeof ACTIVE_STATIC_CASE!=='undefined'){
+    if(typeof captureStaticActionCase==='function')STATIC_CASE_DATA[ACTIVE_STATIC_CASE]=captureStaticActionCase();
     extra.staticCase=ACTIVE_STATIC_CASE;
     extra.staticCases=JSON.parse(JSON.stringify(STATIC_CASE_DATA));
   }}catch(e){}
@@ -188,6 +191,7 @@ function applyPendingDom(){
   try{explicit=JSON.parse(sessionStorage.getItem(PENDING_KEY)||'null');sessionStorage.removeItem(PENDING_KEY);}catch(e){}
   if(!explicit){try{explicit=JSON.parse(localStorage.getItem(PENDING_KEY)||'null');localStorage.removeItem(PENDING_KEY);}catch(e){}}
   if(explicit&&explicit.dom)pending=explicit;
+  else if(new URLSearchParams(location.search).has('m'))pending=null; /* link condiviso: vince sul progetto attivo */
   if(!pending||!pending.dom)return;
   /* v2.4.1: la seconda applicazione (quando la Statica è pronta, anche
      secondi dopo l'avvio) non deve mai riscrivere un campo che l'utente
@@ -198,6 +202,17 @@ function applyPendingDom(){
   const markDirty=e=>{if(!applying&&e.target&&e.target.id)dirty.add(e.target.id);};
   document.addEventListener('input',markDirty,true);
   document.addEventListener('change',markDirty,true);
+  /* Anche le azioni solo-click (swap, chip, esempi, segmenti) cambiano
+     stato senza eventi input: un click in una sezione protegge tutti i
+     suoi campi dalla seconda applicazione. I tab di navigazione no:
+     cambiare sezione non deve bloccare il ripristino dell'altra. */
+  document.addEventListener('click',e=>{
+    if(applying||!e.target.closest)return;
+    if(e.target.closest('#tabs,#pro-backdrop,.lang,#theme'))return;
+    const sec=e.target.closest('section[id^="mode-"]');
+    const root=sec||document.querySelector('main');
+    if(root)root.querySelectorAll('input[id],select[id],textarea[id]').forEach(el=>dirty.add(el.id));
+  },true);
   const apply=()=>{
     applying=true;
     Object.keys(pending.dom).forEach(id=>{
@@ -220,7 +235,7 @@ function applyPendingDom(){
       STATIC_CASE_DATA.ULS=extra.staticCases.ULS||null;
       STATIC_CASE_DATA.SLE=extra.staticCases.SLE||null;
       if(extra.staticCase&&typeof ACTIVE_STATIC_CASE!=='undefined'&&extra.staticCase!==ACTIVE_STATIC_CASE&&typeof switchStaticCase==='function')
-        switchStaticCase(extra.staticCase);
+        switchStaticCase(extra.staticCase,true);
       else if(typeof calculateStatic==='function')calculateStatic();
     }}catch(e){}
   };
@@ -322,8 +337,9 @@ function createProject(){
   const input=$('#pro-new-name');
   const base=(input.value||'').trim()||(t().project+' '+(store.projects.length+1));
   const p={id:uid(),name:base.slice(0,120),createdAt:nowISO(),updatedAt:nowISO(),state:captureState()};
+  const prevActive=store.activeId;
   store.projects.push(p); store.activeId=p.id;
-  if(!saveStore()){status(t().invalidFile,true);return;}
+  if(!saveStore()){store.projects.pop();store.activeId=prevActive;renderBar();renderProjects();status(t().storageFull,true);return;}
   input.value=''; renderBar(); renderProjects(); status(t().createdMsg);
 }
 function openProject(id){
@@ -368,11 +384,12 @@ async function importBackup(file){
   if(!valid){status(t().invalidFile,true);return;}
   autosaveActive();
   const imported=valid.projects.map(p=>{const {_oldId,...rest}=p;return rest;});
+  const prevActive=store.activeId, prevLen=store.projects.length;
   store.projects.push(...imported);
   const target=valid.projects.find(p=>p._oldId===valid.activeOldId)||valid.projects[0];
   const targetNew=imported[valid.projects.indexOf(target)];
   store.activeId=targetNew.id;
-  if(!saveStore()){status(t().invalidFile,true);return;}
+  if(!saveStore()){store.projects.length=prevLen;store.activeId=prevActive;renderBar();renderProjects();status(t().storageFull,true);return;}
   renderBar(); renderProjects();
   status(t().importedMsg(imported.length));
   applyState(targetNew.state);
@@ -482,19 +499,21 @@ function init(){
     else if(e.target.closest('.pro-rename')){
       const name=card.querySelector('.pro-name').value.trim();
       if(!name)return;
-      p.name=name.slice(0,120); p.updatedAt=nowISO(); saveStore();
+      const oldName=p.name;p.name=name.slice(0,120); p.updatedAt=nowISO(); if(!saveStore()){p.name=oldName;renderBar();renderProjects();status(t().storageFull,true);return;}
       renderBar(); renderProjects(); status(t().renamedMsg);
     }else if(e.target.closest('.pro-duplicate')){
       if(id===store.activeId)autosaveActive();
       const copy=JSON.parse(JSON.stringify(p));
       copy.id=uid(); copy.name=(p.name+t().copySuffix).slice(0,120);
       copy.createdAt=nowISO(); copy.updatedAt=nowISO();
-      store.projects.push(copy); saveStore(); renderProjects(); status(t().duplicatedMsg);
+      store.projects.push(copy); if(!saveStore()){store.projects.pop();renderProjects();status(t().storageFull,true);return;} renderProjects(); status(t().duplicatedMsg);
     }else if(e.target.closest('.pro-delete')){
       if(!confirm(t().confirmDelete(p.name)))return;
+      const prevProjects=store.projects, prevActive=store.activeId;
       store.projects=store.projects.filter(x=>x.id!==id);
       if(store.activeId===id)store.activeId=null;
-      saveStore(); renderBar(); renderProjects(); status(t().deletedMsg);
+      if(!saveStore()){store.projects=prevProjects;store.activeId=prevActive;renderBar();renderProjects();status(t().storageFull,true);return;}
+      renderBar(); renderProjects(); status(t().deletedMsg);
     }
   });
   $('#geo-report')?.addEventListener('click',openReport);

@@ -368,23 +368,43 @@ function parse(s){
   if(typeof s!=='string'&&typeof s!=='number') return NaN;
   s=String(s).trim().replace(/\s/g,'');
   if(s===''||/^[-+.,]+$/.test(s)) return NaN;
+  /* Solo cifre, segno, separatori decimali/migliaia e notazione
+     scientifica con esponente intero: refusi come "12e", "0x10",
+     "1.234.56" o "1,2,3" devono dare errore, non un numero
+     plausibile ma sbagliato. */
+  if(!/^[+-]?(\d[\d.,]*|\.\d+|,\d+)([eE][+-]?\d+)?$/.test(s)) return NaN;
   const sci=s.toLowerCase().split('e');
   if(sci.length===2){
     const mant=parse(sci[0]), exp=Number(sci[1]);
-    const sciVal=(isFinite(mant)&&isFinite(exp))?mant*Math.pow(10,exp):NaN;
+    const sciVal=(isFinite(mant)&&Number.isInteger(exp))?mant*Math.pow(10,exp):NaN;
     return isFinite(sciVal)?sciVal:NaN;
   }
-  const numDots=(s.match(/\./g)||[]).length, numCommas=(s.match(/,/g)||[]).length;
-  if(numDots>1&&numCommas===0){ s=s.replace(/\./g,''); }
-  else if(numCommas>1&&numDots===0){ s=s.replace(/,/g,''); }
-  else if(numDots>0&&numCommas>0){
-    const lc=s.lastIndexOf(','), ld=s.lastIndexOf('.');
-    if(lc>ld) s=s.replace(/\./g,'').replace(',','.');
-    else s=s.replace(/,/g,'');
+  const sign=s.startsWith('-')?-1:1;
+  const body=s.replace(/^[+-]/,'');
+  const numDots=(body.match(/\./g)||[]).length, numCommas=(body.match(/,/g)||[]).length;
+  let norm=null;
+  if(numDots>0&&numCommas>0){
+    /* Ultimo separatore = decimale, l'altro deve raggruppare le
+       migliaia a tre cifre: 1.234,56 e 1,234.56 sì, 12.34,56 no. */
+    const lc=body.lastIndexOf(','), ld=body.lastIndexOf('.');
+    const dec=lc>ld?',':'.', thou=dec===','?'.':',';
+    const [intPart,fracPart]=body.split(dec);
+    if(fracPart===undefined||!/^\d+$/.test(fracPart)) return NaN;
+    const groups=intPart.split(thou);
+    if(groups.some((g,i)=>!/^\d+$/.test(g)||(i>0&&g.length!==3)||(i===0&&g.length>3))) return NaN;
+    norm=groups.join('')+'.'+fracPart;
+  } else if(numDots>1||numCommas>1){
+    /* Un solo tipo di separatore ripetuto: solo migliaia a tre
+       cifre (1.234.567), niente decimali impliciti. */
+    const sep=numDots>1?'.':',';
+    const groups=body.split(sep);
+    if(groups.some((g,i)=>!/^\d+$/.test(g)||(i>0&&g.length!==3)||(i===0&&g.length>3))) return NaN;
+    norm=groups.join('');
   } else {
-    s=s.replace(',','.');
+    norm=body.replace(',','.');
+    if(!/^(\d+(\.\d*)?|\.\d+)$/.test(norm)) return NaN;
   }
-  const num=Number(s);
+  const num=sign*Number(norm);
   return isFinite(num)?num:NaN;
 }
 
@@ -465,7 +485,11 @@ function loadUnitHistory(){
 }
 function saveUnitHistory(){try{localStorage.setItem(UNIT_HIST_KEY,JSON.stringify(unitHistory));localStorage.setItem(UNIT_FAV_KEY,JSON.stringify(unitFavorites));}catch(e){}}
 function unitPairLabel(e){const c=CATS[e.ci];if(!c)return '';return `${uname(c.units[e.fi])} \u2192 ${uname(c.units[e.ti])}`;}
+let unitUserEditAt=0;
+document.addEventListener('input',e=>{if(e.target.id==='v')unitUserEditAt=Date.now();},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#swap,#cats,#ulist,#ufav,#uhist-list'))unitUserEditAt=Date.now();},true);
 function scheduleUnitHistory(){
+  if(Date.now()-unitUserEditAt>5000)return; /* niente cronologia dal solo avvio/cambio lingua */
   if(unitHistTimer)clearTimeout(unitHistTimer);
   unitHistTimer=setTimeout(()=>{
     const x=parse(S.v);
@@ -502,7 +526,7 @@ function renderUnitHistory(){
   histEl.innerHTML=unitHistory.length?unitHistory.map(item).join(''):`<p class="note">${LANG==='en'?'No conversions yet.':'Nessuna conversione ancora.'}</p>`;
 }
 loadUnitHistory();
-document.querySelector('#ufav')?.addEventListener('click',e=>{const b=e.target.closest('.hist-item');if(!b)return;applyUnitEntry({ci:+b.dataset.ci,fi:+b.dataset.fi,ti:+b.dataset.ti,v:''});});
+document.querySelector('#ufav')?.addEventListener('click',e=>{const b=e.target.closest('.hist-item');if(!b)return;applyUnitEntry({ci:+b.dataset.ci,fi:+b.dataset.fi,ti:+b.dataset.ti,v:document.querySelector('#v')?.value||''});});
 document.querySelector('#uhist-list')?.addEventListener('click',e=>{const b=e.target.closest('.hist-item');if(!b)return;applyUnitEntry({ci:+b.dataset.ci,fi:+b.dataset.fi,ti:+b.dataset.ti,v:decodeURIComponent(b.dataset.v||'')});});
 document.querySelector('#uhist-clear')?.addEventListener('click',()=>{unitHistory=[];saveUnitHistory();unitHistRendered='';renderUnitHistory();});
 document.querySelector('#fav-unit')?.addEventListener('click',toggleUnitFavorite);
@@ -933,9 +957,9 @@ en:{calcT:'Calculate with formulas',calcSub:'Choose what you want to find and en
 };
 const T5=k=>I5[LANG][k];
 let CALC={fi:{},d:{}};
-function calcLoad(){try{const r=JSON.parse(localStorage.getItem('convertitore-calc')||'null');if(r&&r.fi&&r.d)CALC=r;}catch(e){}}
+function calcLoad(){try{const r=JSON.parse(localStorage.getItem('convertitore-calc')||'null');if(r&&r.fi&&typeof r.fi==='object'&&r.d&&typeof r.d==='object'){CALC={fi:{},d:{}};Object.keys(r.fi).forEach(k=>{if(Number.isInteger(r.fi[k])&&r.fi[k]>=0)CALC.fi[k]=r.fi[k];});Object.keys(r.d).forEach(k=>{const st=r.d[k];if(st&&typeof st.u==='string'&&st.x&&typeof st.x==='object'){const x={};Object.keys(st.x).forEach(v=>{const e=st.x[v];if(e&&typeof e.v==='string'&&typeof e.u==='string')x[v]={v:e.v,u:e.u};});CALC.d[k]={u:st.u,x:x};}});}}catch(e){}}
 function calcSave(){try{localStorage.setItem('convertitore-calc',JSON.stringify(CALC));}catch(e){}}
-function calcCur(){const c=CATS[S.ci].name,list=CALC_F[c];const i=Math.min(CALC.fi[c]||0,list.length-1);return list[i];}
+function calcCur(){const c=CATS[S.ci].name,list=CALC_F[c];const i=Math.max(0,Math.min(CALC.fi[c]||0,list.length-1));return list[i];}
 function calcGather(F,st){
   const xf={},rows=[];let ok=true;
   F.vars.forEach(v=>{
@@ -1317,7 +1341,7 @@ function scRatio(sel,cust){
 }
 function scLabel(sel,cust){
   const nf=n=>n.toLocaleString(LOC());
-  if(sel==='c'){const n=parse(cust);return(isFinite(n)&&n>0)?`1:${nf(n)}`:'1:?';}
+  if(sel==='c'){const n=parse(cust);return(isFinite(n)&&n>0)?(n<1?`${nf(1/n)}:1`:`1:${nf(n)}`):'1:?';}
   const k=sel.split(':')[0], n=Number(sel.split(':')[1]);
   if(k==='r') return `1:${nf(n)}`;
   if(k==='e') return `${n}:1`;
@@ -1357,7 +1381,7 @@ function renderScaleCalibration(){
   $('#s-cal-draw-label').textContent=T2('sCalDraw'); $('#s-cal-real-label').textContent=T2('sCalReal');
   $('#s-cal-result-label').textContent=T2('sCalResult'); $('#s-cal-apply').textContent=T2('sCalApply');
   const d=parse(SCS.calDraw), r=parse(SCS.calReal), n=(isFinite(d)&&d>0&&isFinite(r)&&r>0)?r*ru.f/(d*du.f):NaN;
-  $('#s-cal-result').textContent=isFinite(n)?`1:${fmt(n)}`:'—';
+  $('#s-cal-result').textContent=isFinite(n)?(n<1?`${fmt(1/n)}:1`:`1:${fmt(n)}`):'—';
   $('#s-cal-apply').disabled=!(isFinite(n)&&n>0);
   try{localStorage.setItem('convertitore-scale',JSON.stringify(SCS));}catch(e){}
 }
@@ -1548,6 +1572,8 @@ it:{tab:'Geometria',title:'Geometria e pendenze',segConvert:'Converti unità',se
   prism:'Prima calcoli l’area del triangolo di base, poi la moltiplichi per la lunghezza del prisma.'},
  errInvalid:'Scrivi misure più grandi di zero. Usa la virgola per i decimali, per esempio 2,5.',
  errTriangle:'Questi tre lati non chiudono un triangolo: ogni lato deve essere più corto della somma degli altri due. Controlla le misure.',
+ errInconsistent:'Queste misure non possono stare insieme nella stessa figura (per esempio altezza più lunga dei lati, oppure raggio e diametro che non corrispondono). Controlla i numeri.',
+ errTooLargeGeo:'Numeri troppo grandi: il risultato non è più rappresentabile. Controlla le misure.',
  errPythCount:'Scrivi due lati e lascia vuoto quello da trovare.',
  errPythLeg:'Un cateto non può essere lungo quanto l’ipotenusa, né più lungo. L’ipotenusa è sempre il lato più lungo.',
  pythIntro:'In un triangolo rettangolo, il lato più lungo si chiama ipotenusa. Scrivi due lati e lascia vuoto quello da trovare.',
@@ -1574,13 +1600,13 @@ it:{tab:'Geometria',title:'Geometria e pendenze',segConvert:'Converti unità',se
   pointsNote:'L’azimut si misura dal Nord in senso orario: Nord 0°, Est 90°, Sud 180°, Ovest 270°. La pendenza usa la distanza in piano, non quella inclinata.',
   pointsFormula:'Distanza in piano = √(ΔX² + ΔY²) · Azimut = atan2(ΔX, ΔY) dal Nord in senso orario',
   errPoints:'Scrivi tutte le coordinate dei due punti, in metri. Possono anche essere negative.',
-  errSamePoint:'I due punti hanno le stesse coordinate X e Y: in piano coincidono, quindi distanza, pendenza e azimut non si possono calcolare.',
+  errSamePoint:'I due punti coincidono: stesse coordinate X, Y e Z, quindi non c’è nessuna distanza da calcolare.',
   polyLabel:'Punti del poligono, uno per riga: X Y',
   polyNote:'Scrivi i punti in ordine lungo il contorno, uno per riga con X e Y separati da spazio. La chiusura dall’ultimo al primo punto è automatica.',
   polyFormula:'Area con la formula di Gauss (shoelace): metà della somma dei prodotti incrociati delle coordinate',
   polyCount:'Punti usati',hectares:'ettari',
   errPoly:'Servono almeno 3 punti validi, uno per riga: X Y, per esempio “20 15”. Controlla le righe scritte male.',
-  errPolyDegenerate:'Questi punti sono allineati o si chiudono su una linea: l’area è zero. Controlla le coordinate e l’ordine dei punti.',
+  errPolyDegenerate:'Questi punti sono allineati o si chiudono su una linea: l’area è zero. Controlla le coordinate e l’ordine dei punti.',errPolyCross:'I punti si incrociano: il perimetro si taglia da solo, così l’area non ha senso. Metti i punti in ordine lungo il contorno, senza incroci.',errVertical:'I due punti sono uno sopra l’altro (stesse X e Y): azimut e pendenza non sono definiti.',
   excLength:'Lunghezza del fondo (m)',excWidth:'Larghezza del fondo (m)',excDepth:'Profondità (m)',
   excSlope:'Scarpa: allargamento per lato ogni 1 m di profondità (m)',
   excTop:'Bocca dello scavo (in alto)',excBottomArea:'Area del fondo',excTopArea:'Area della bocca',
@@ -1629,6 +1655,8 @@ en:{tab:'Geometry',title:'Geometry and slopes',segConvert:'Convert units',segCon
   prism:'First work out the area of the triangular base, then multiply it by the length of the prism.'},
  errInvalid:'Enter measurements greater than zero. Use a decimal point, for example 2.5.',
  errTriangle:'These three sides do not close a triangle: each side must be shorter than the sum of the other two. Check the measurements.',
+ errInconsistent:'These measurements cannot belong to the same figure (for example a height longer than the sides, or a radius and diameter that do not match). Check the numbers.',
+ errTooLargeGeo:'Numbers too large: the result can no longer be represented. Check the measurements.',
  errPythCount:'Enter two sides and leave the one to find empty.',
  errPythLeg:'A leg cannot be as long as the hypotenuse, or longer. The hypotenuse is always the longest side.',
  pythIntro:'In a right triangle, the longest side is called the hypotenuse. Enter two sides and leave the one to find empty.',
@@ -1655,13 +1683,13 @@ en:{tab:'Geometry',title:'Geometry and slopes',segConvert:'Convert units',segCon
   pointsNote:'Azimuth is measured clockwise from North: North 0°, East 90°, South 180°, West 270°. Slope uses the plan distance, not the slope distance.',
   pointsFormula:'Plan distance = √(ΔX² + ΔY²) · Azimuth = atan2(ΔX, ΔY), clockwise from North',
   errPoints:'Enter all coordinates of both points, in metres. They can also be negative.',
-  errSamePoint:'The two points share the same X and Y: they coincide in plan, so distance, slope and azimuth cannot be worked out.',
+  errSamePoint:'The two points coincide: same X, Y and Z, so there is no distance to work out.',
   polyLabel:'Polygon points, one per line: X Y',
   polyNote:'Enter the points in order around the boundary, one per line with X and Y separated by a space. Closing back to the first point is automatic.',
   polyFormula:'Area by the Gauss (shoelace) formula: half the sum of the crossed coordinate products',
   polyCount:'Points used',hectares:'hectares',
   errPoly:'At least 3 valid points are needed, one per line: X Y, for example “20 15”. Check any badly written lines.',
-  errPolyDegenerate:'These points are in a line or close onto a line: the area is zero. Check the coordinates and their order.',
+  errPolyDegenerate:'These points are in a line or close onto a line: the area is zero. Check the coordinates and their order.',errPolyCross:'The points cross over: the boundary cuts itself, so the area makes no sense. Put the points in order along the outline, without crossings.',errVertical:'The two points are one above the other (same X and Y): azimuth and slope are undefined.',
   excLength:'Bottom length (m)',excWidth:'Bottom width (m)',excDepth:'Depth (m)',
   excSlope:'Side slope: widening per side for each 1 m of depth (m)',
   excTop:'Excavation mouth (at the top)',excBottomArea:'Bottom area',excTopArea:'Mouth area',
@@ -1832,7 +1860,7 @@ function computeGeo(){
   const defs=(isShape?GEO_SHAPE_FIELDS:GEO_SOLID_FIELDS)[kind];
   const r=isShape?CalcolatorePure.planeShape(kind,geoDims(kind,defs))
                  :CalcolatorePure.solidVolume(kind,geoDims(kind,defs));
-  if(!r.ok) bad(r.error==='triangle'?gT('errTriangle'):gT('errInvalid'));
+  if(!r.ok) bad(r.error==='triangle'?gT('errTriangle'):(r.error==='inconsistent'?gT('errInconsistent'):(r.error==='tooLarge'?gT('errTooLargeGeo'):gT('errInvalid'))));
   else if(isShape){
    const name=gT('shapes')[kind];
    cards+=geoResultCard(gT('area'),`${fmt(r.area)} ${u}²`,geoAlt(r.area,u,2).replace(/^ = /,''));
@@ -1853,7 +1881,7 @@ function computeGeo(){
   artKind='pyth'; formulaTxt=gT('pythFormula'); noteTxt=gT('pythIntro');
   const sides={};['a','b','c'].forEach(k=>{const raw=GEO.pyth[k];sides[k]=String(raw).trim()===''?undefined:parse(raw);});
   const r=CalcolatorePure.pythagoras(sides);
-  if(!r.ok) bad(r.error==='leg'?gT('errPythLeg'):gT('errPythCount'));
+  if(!r.ok) bad(r.error==='leg'?gT('errPythLeg'):(r.error==='tooLarge'?gT('errTooLargeGeo'):gT('errPythCount')));
   else{
    const lbl={a:gT('pythA'),b:gT('pythB'),c:gT('pythC')}[r.found];
    cards+=geoResultCard(`${gT('pythFound')}: ${lbl}`,`${fmt(r[r.found])} ${u}`,'');
@@ -1873,9 +1901,15 @@ function computeGeo(){
     cards+=geoResultCard(S.plan,`${fmt(r.plan)} m`,`ΔX ${fmt(r.dx)} m · ΔY ${fmt(r.dy)} m`);
     cards+=geoResultCard(S.rise,`${fmt(r.dz)} m`,'');
     cards+=geoResultCard(S.slopeDist,`${fmt(r.slopeDist)} m`,'');
-    cards+=geoResultCard(gT('slopeResult'),`${fmt(r.percent)}%`,`${fmt(r.degrees)}°`);
-    cards+=geoResultCard(S.azimuth,`${fmt(r.azimuth)}°`,'');
-    plain=`${S.plan} ${fmt(r.plan)} m, ${S.rise.toLowerCase()} ${fmt(r.dz)} m, ${S.slopeDist.toLowerCase()} ${fmt(r.slopeDist)} m, ${gT('slopeResult').toLowerCase()} ${fmt(r.percent)}% (${fmt(r.degrees)}°), ${S.azimuth.toLowerCase()} ${fmt(r.azimuth)}°`;
+    if(r.vertical){
+     cards+=geoResultCard(gT('slopeResult'),'—',S.errVertical);
+     cards+=geoResultCard(S.azimuth,'—','');
+     plain=`${S.plan} 0 m, ${S.rise.toLowerCase()} ${fmt(r.dz)} m, ${S.slopeDist.toLowerCase()} ${fmt(r.slopeDist)} m`;
+    }else{
+     cards+=geoResultCard(gT('slopeResult'),`${fmt(r.percent)}%`,`${fmt(r.degrees)}°`);
+     cards+=geoResultCard(S.azimuth,`${fmt(r.azimuth)}°`,'');
+     plain=`${S.plan} ${fmt(r.plan)} m, ${S.rise.toLowerCase()} ${fmt(r.dz)} m, ${S.slopeDist.toLowerCase()} ${fmt(r.slopeDist)} m, ${gT('slopeResult').toLowerCase()} ${fmt(r.percent)}% (${fmt(r.degrees)}°), ${S.azimuth.toLowerCase()} ${fmt(r.azimuth)}°`;
+    }
    }
   } else if(GEO.siteMode==='polygon'){
    artKind='sitePolygon'; formulaTxt=S.polyFormula; noteTxt=S.polyNote;
@@ -1892,7 +1926,7 @@ function computeGeo(){
     pts.push({x,y});
    });
    const r=lineBad?{ok:false,error:'invalid'}:P.polygonArea(pts);
-   if(!r.ok) bad(r.error==='degenerate'?S.errPolyDegenerate:(r.error==='tooLarge'?S.errTooLarge:S.errPoly));
+   if(!r.ok) bad(r.error==='degenerate'?S.errPolyDegenerate:(r.error==='selfIntersect'?S.errPolyCross:(r.error==='tooLarge'?S.errTooLarge:S.errPoly)));
    else{
     cards+=geoResultCard(gT('area'),`${fmt(r.area)} m²`,
       r.area>=10000?`${fmt(r.area/10000)} ${S.hectares}`:'');
@@ -1954,7 +1988,7 @@ function computeGeo(){
    const r=GEO.slopeMode==='rise'
      ?CalcolatorePure.slopeFromRiseRun(parse(GEO.slope.rise),run)
      :CalcolatorePure.slopeFromPercent(parse(GEO.slope.percent),run);
-   if(!r.ok) bad(gT('errSlope'));
+   if(!r.ok) bad(r.error==='tooLarge'?gT('errTooLargeGeo'):gT('errSlope'));
    else{
     cards+=geoResultCard(gT('slopeResult'),`${fmt(r.percent)}%`,
       r.oneIn?`${gT('oneIn')} ${fmt(r.oneIn)}`:'');
@@ -2138,11 +2172,11 @@ function applySeedExamples(){
   }
 }
 function loadExtras(){
-  try{const r=JSON.parse(localStorage.getItem('convertitore-rates')||'null');if(r&&r.rates&&r.ts>RATES_SNAP.ts&&r.rates.EUR&&r.rates.USD){RATES=r;RSRC='saved';}}catch(e){}
+  try{const r=JSON.parse(localStorage.getItem('convertitore-rates')||'null');if(r&&r.rates&&typeof r.rates==='object'&&Number.isFinite(r.ts)&&r.ts>RATES_SNAP.ts&&Object.values(r.rates).every(v=>Number.isFinite(v)&&v>0)&&r.rates.EUR&&r.rates.USD){if(!Number.isFinite(r.next)||r.next>Date.now()+7*864e5)r.next=0;RATES=r;RSRC='saved';}}catch(e){}
   try{const c=JSON.parse(localStorage.getItem('convertitore-cur')||'null');if(c&&typeof c.a==='string'&&RATES.rates[c.f]&&RATES.rates[c.t])C=c;}catch(e){}
   try{const pairs=JSON.parse(localStorage.getItem('convertitore-cur-pairs')||'null');if(pairs){CUR_PAIRS.favorites=Array.isArray(pairs.favorites)?pairs.favorites.filter(k=>/^[A-Z]{3,4}:[A-Z]{3,4}$/.test(k)).slice(0,12):[];CUR_PAIRS.recent=Array.isArray(pairs.recent)?pairs.recent.filter(k=>/^[A-Z]{3,4}:[A-Z]{3,4}$/.test(k)).slice(0,5):[];}}catch(e){}
-  try{const sc=JSON.parse(localStorage.getItem('convertitore-scale')||'null');if(sc&&sc.m&&sc.v!==undefined&&sc.su&&sc.ru)SCS=Object.assign(SCS,sc);}catch(e){}
-  try{const g=JSON.parse(localStorage.getItem('convertitore-geo')||'null');if(g&&typeof g==='object'){if(['conv','shapes','pyth','slope','solids','site'].includes(g.tool))GEO.tool=g.tool;if(GEO_SHAPE_FIELDS[g.shape])GEO.shape=g.shape;if(GEO_SOLID_FIELDS[g.solid])GEO.solid=g.solid;if(['mm','cm','m'].includes(g.unit))GEO.unit=g.unit;if(g.vals&&typeof g.vals==='object')GEO.vals=g.vals;if(g.pyth)GEO.pyth=Object.assign(GEO.pyth,g.pyth);if(['rise','percent','convert'].includes(g.slopeMode))GEO.slopeMode=g.slopeMode;if(g.slope)GEO.slope=Object.assign(GEO.slope,g.slope);if(['points','polygon','excavation','materials'].includes(g.siteMode))GEO.siteMode=g.siteMode;if(['concrete','masonry','plaster','tiles'].includes(g.matMode))GEO.matMode=g.matMode;if(g.site&&typeof g.site==='object')GEO.site=Object.assign(GEO.site,g.site);}}catch(e){}
+  try{const sc=JSON.parse(localStorage.getItem('convertitore-scale')||'null');if(sc&&typeof sc==='object'){const strKeys=['v','su','ru','s1','s2','fw','fh','fm','batch'];const clean={};if(['cal','r2d','d2r','s2s','fit'].includes(sc.m))clean.m=sc.m;strKeys.forEach(k=>{if(typeof sc[k]==='string')clean[k]=sc[k];});if(['auto','portrait','landscape'].includes(sc.fo))clean.fo=sc.fo;if(typeof sc.ff==='string')clean.ff=sc.ff;SCS=Object.assign(SCS,clean);}}catch(e){}
+  try{const g=JSON.parse(localStorage.getItem('convertitore-geo')||'null');if(g&&typeof g==='object'){if(['conv','shapes','pyth','slope','solids','site'].includes(g.tool))GEO.tool=g.tool;if(GEO_SHAPE_FIELDS[g.shape])GEO.shape=g.shape;if(GEO_SOLID_FIELDS[g.solid])GEO.solid=g.solid;if(['mm','cm','m'].includes(g.unit))GEO.unit=g.unit;if(g.vals&&typeof g.vals==='object'){Object.keys(g.vals).forEach(k=>{if(g.vals[k]&&typeof g.vals[k]==='object'){const o={};Object.keys(g.vals[k]).forEach(f=>{if(typeof g.vals[k][f]==='string')o[f]=g.vals[k][f];});GEO.vals[k]=o;}});}if(g.pyth&&typeof g.pyth==='object'){['a','b','c'].forEach(k=>{if(typeof g.pyth[k]==='string')GEO.pyth[k]=g.pyth[k];});}if(['rise','percent','convert'].includes(g.slopeMode))GEO.slopeMode=g.slopeMode;if(g.slope&&typeof g.slope==='object'){['rise','run','percent','deg','ratio'].forEach(k=>{if(typeof g.slope[k]==='string')GEO.slope[k]=g.slope[k];});}if(['points','polygon','excavation','materials'].includes(g.siteMode))GEO.siteMode=g.siteMode;if(['concrete','masonry','plaster','tiles'].includes(g.matMode))GEO.matMode=g.matMode;if(g.site&&typeof g.site==='object'){Object.keys(GEO.site).forEach(k=>{if(typeof g.site[k]==='string')GEO.site[k]=g.site[k];});}}}catch(e){}
   try{const ut=localStorage.getItem('convertitore-units-tool');if(ut==='geo'||ut==='convert')UNITS_TOOL=ut;}catch(e){}
   try{const mo=localStorage.getItem('convertitore-mode');if(mo==='geo'){MODE='units';UNITS_TOOL='geo';}else if(mo==='units'||mo==='cur'||mo==='scale'||mo==='graph'||mo==='static')MODE=mo;}catch(e){}
   /* Categoria geometrica salvata ma lato Converti: si atterra nel lato
@@ -2159,8 +2193,8 @@ function applyTheme(){const t=effTheme(),b=document.querySelector('#theme');cons
    sistema cambia tema mentre l'app è aperta e l'utente non ha forzato
    manualmente in questa sessione, l'app lo segue in tempo reale. */
 let themeManual=false;
-document.querySelector('#theme').addEventListener('click',()=>{themeManual=true;const n=effTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);document.documentElement.style.colorScheme=n;applyTheme();});
-try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(themeManual)return;const n=e.matches?'dark':'light';document.documentElement.setAttribute('data-theme',n);document.documentElement.style.colorScheme=n;applyTheme();});}catch(e){}
+document.querySelector('#theme').addEventListener('click',()=>{themeManual=true;const n=effTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);document.documentElement.style.colorScheme=n;applyTheme();if(typeof drawGraph==='function')drawGraph(true);});
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(themeManual)return;const n=e.matches?'dark':'light';document.documentElement.setAttribute('data-theme',n);document.documentElement.style.colorScheme=n;applyTheme();if(typeof drawGraph==='function')drawGraph(true);});}catch(e){}
 (function(){const ex=document.querySelector('#expl');try{if(localStorage.getItem('convertitore-expl')==='0')ex.open=false;}catch(e){}ex.addEventListener('toggle',()=>{try{localStorage.setItem('convertitore-expl',ex.open?'1':'0');}catch(e){}});})();
 document.querySelector('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b)setMode(b.dataset.mode);});
 document.querySelector('#units-seg').addEventListener('click',e=>{const b=e.target.closest('button[data-utool]');if(b){haptic(15);setUnitsTool(b.dataset.utool);}});
@@ -2412,7 +2446,7 @@ function initSpotlight(){
  document.querySelector('#btn-spotlight')?.addEventListener('click',openSp);
  close?.addEventListener('click',closeSp);
  backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeSp();});
- input.addEventListener('input',()=>renderResults(input.value));
+ input.addEventListener('input',()=>{selectedIdx=0;renderResults(input.value);});
  window.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
    e.preventDefault();if(backdrop.hidden)openSp();else closeSp();return;
