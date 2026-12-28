@@ -54,6 +54,7 @@ const T={
    ['Calcoli statici','Travi elastiche con reazioni e diagrammi N–V–M; verifiche acciaio secondo EN 1993-1-1 per i profili e le ipotesi dichiarati in sezione. Azioni SLU/SLE da inserire già combinate.'],
    ['Studio di funzione','Analisi numerica nell’intervallo visualizzato: zeri, estremi e discontinuità sono stime, non dimostrazioni simboliche.']],
   changelog:[
+   ['2.4.3','Classe della sezione EC3 automatica calcolata da c/t e f_yk (ε = √(235/f_yk), Tab. 5.2 EN 1993-1-1) invece delle classi fisse S355: con S235/S275 non è più troppo severa, con acciai più resistenti non è più ottimistica. La classe usata è mostrata nei risultati.'],
    ['2.4.2','Audit bug completo: azioni subito dopo l’avvio non più annullate dal ripristino progetto, caso SLE conservato, dati geometrici incoerenti e valori enormi segnalati, scale standard complete (1:125, 1:150, 1:250…), αLT corretto per i profili, parsing numerico più rigoroso.'],
    ['2.4.1','Correzione: scrivendo subito dopo l’apertura (es. importo in Valute) la cifra non torna più al valore salvato del progetto.'],
    ['2.4.0','Fondazione professionale: progetti/commesse sul dispositivo, backup JSON, report A4 per Geometria e Cantiere, pannello Info e metodo.'],
@@ -95,6 +96,7 @@ const T={
    ['Structural calculations','Elastic beams with reactions and N–V–M diagrams; steel checks to EN 1993-1-1 for the profiles and assumptions stated in the section. ULS/SLS actions must be entered already combined.'],
    ['Function study','Numerical analysis over the displayed interval: roots, extrema and discontinuities are estimates, not symbolic proofs.']],
   changelog:[
+   ['2.4.3','Automatic EC3 section class computed from c/t and f_yk (ε = √(235/f_yk), EN 1993-1-1 Table 5.2) instead of fixed S355 classes. The class used is shown in the results.'],
    ['2.4.2','Full bug audit: actions right after opening are no longer undone by project restore, SLS case preserved, inconsistent geometry data and huge values flagged, complete standard scales (1:125, 1:150, 1:250…), corrected αLT for profiles, stricter numeric parsing.'],
    ['2.4.1','Fix: typing right after opening the app (e.g. the currency amount) no longer reverts to the saved project value.'],
    ['2.4.0','Professional foundation: on-device projects/jobs, JSON backup, A4 report for Geometry and Site, Info and method panel.'],
